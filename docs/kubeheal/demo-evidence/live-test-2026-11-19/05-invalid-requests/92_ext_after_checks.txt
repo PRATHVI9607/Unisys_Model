@@ -1,0 +1,9 @@
+## dev victim-app before/after
+IDENTICAL
+## dev namespace labels
+IDENTICAL
+## contain keys after: 0
+## request streams empty? k3d-kubeheal-server-0=0 k3d-kubeheal-agent-1=0 
+## ledger writes in window
+## mode: test
+## git: existing 4-case runner unchanged: 0 modified lines in status

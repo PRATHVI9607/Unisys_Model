@@ -1,0 +1,2 @@
+## POST {mode:test} while mode is test:
+{"status":"unchanged","mode":"test","changed":false}history rows before=50 after=50; ConfigMap after: test

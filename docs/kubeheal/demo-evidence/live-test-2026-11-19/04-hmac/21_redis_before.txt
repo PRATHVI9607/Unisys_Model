@@ -1,0 +1,6 @@
+contain keys before:
+req streams:
+k3d-kubeheal-server-0 len=0
+k3d-kubeheal-agent-0 len=8
+k3d-kubeheal-agent-1 len=0
+secret: secret/kubeheal-containment-hmac

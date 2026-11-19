@@ -1,0 +1,22 @@
+== live security score hashes, all workloads (2026-11-19T15:54:36Z)
+default:csi-hostpathplugin 0.4500 true
+dev:victim-app 0.4500 true
+kube-system:coredns 0.4500 true
+kube-system:local-path-provisioner 0.4499 true
+kube-system:metrics-server 0.4500 true
+kube-system:snapshot-controller 0.4500 true
+kube-system:svclb-traefik-939d82fc 0.4497 true
+kube-system:traefik 0.4500 true
+kubeheal:executor 0.4500 true
+kubeheal:fusion-agent 0.4500 true
+kubeheal:health-agent 0.4500 true
+kubeheal:kubeheal-dashboard 0.4500 true
+kubeheal:kubeheal-inference 0.4500 true
+kubeheal:minio 0.4500 true
+kubeheal:redis 0.4500 true
+monitoring:monitoring-grafana 0.4500 true
+monitoring:monitoring-kube-prometheus-operator 0.4500 true
+monitoring:monitoring-kube-state-metrics 0.4500 true
+monitoring:prometheus-adapter 0.4500 true
+monitoring:prometheus-monitoring-kube-prometheus-prometheus 0.4500 true
+prod:victim-app 0.4500 true

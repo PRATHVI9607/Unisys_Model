@@ -1,0 +1,11 @@
+## prod victim-app before/after the CPU drift check (retaken after the old pod terminated)
+-    "generation": 19,
++    "generation": 21,
+-    "revision": "18",
++    "revision": "20",
+-      "name": "victim-app-794c946c47-9mmcs",
++      "name": "victim-app-794c946c47-b6swq",
+-      "revision": "18"
++      "revision": "20"
+-      "revision": "17"
++      "revision": "19"

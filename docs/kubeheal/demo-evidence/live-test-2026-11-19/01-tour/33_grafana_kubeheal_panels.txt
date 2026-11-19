@@ -1,0 +1,8 @@
+KubeHeal Overview | panels: 7
+ - timeseries | Decision rate
+ - timeseries | Action rate by outcome
+ - timeseries | Model latency p95
+ - timeseries | Queue depth and stream lag
+ - timeseries | Available KubeHeal replicas
+ - timeseries | Dry-run actions and escalations
+ - timeseries | Model requests in flight

@@ -1,0 +1,3 @@
+INFO:__main__:Executor started (consumer=executor-6f799bdf85-qz4ww)
+WARNING:agents.common.killswitch:KILL SWITCH mode None -> test (configmap)
+WARNING:__main__:executor mode None -> test (configmap)

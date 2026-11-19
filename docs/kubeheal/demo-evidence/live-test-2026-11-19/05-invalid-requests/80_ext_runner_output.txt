@@ -1,0 +1,33 @@
+{
+  "allowed_age_s": 30.0,
+  "cases": [
+    {
+      "case": "stale",
+      "frozen": "0",
+      "reason": "expired",
+      "request_id": "75bac98029f64ad39b8a4b8564f29333",
+      "response_hmac": "valid",
+      "sent_age_ms": 120000,
+      "status": "refused"
+    },
+    {
+      "case": "uid_mismatch",
+      "frozen": "0",
+      "reason": "pod_uid_mismatch",
+      "request_id": "1c5635839b2344c988e6a9b49c0c03ab",
+      "response_hmac": "valid",
+      "sent_age_ms": 0,
+      "status": "refused"
+    }
+  ],
+  "cleanup": "run-owned Redis messages/results removed",
+  "mode": "test",
+  "node": "k3d-kubeheal-server-0",
+  "run_id": "ff11fc9f53534e4ab138f36f785f6ddb",
+  "scripted": true,
+  "security_agent_log": [
+    "INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> refused expired",
+    "INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> refused pod_uid_mismatch"
+  ],
+  "target": "dev/victim-app-7cf49c8cf4-49b5t"
+}

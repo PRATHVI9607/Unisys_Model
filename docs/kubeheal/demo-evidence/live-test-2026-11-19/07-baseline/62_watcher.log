@@ -1,0 +1,4 @@
+WATCH START 2026-11-19T15:43:37Z max_s=240
+WATCH CLOSING reason=candidate_resolved 2026-11-19T15:46:02Z
+{"status":"changed","mode":"test","changed":true,"actor":"admin:dashboard-admin","ledger_id":"mode-f5e71bcf3124427dad8d437d95a7490b"}
+WATCH END mode=test 2026-11-19T15:46:02Z

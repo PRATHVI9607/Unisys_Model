@@ -1,0 +1,107 @@
+dashboard:
+  image:
+    repository: kubeheal-registry:5000/kubeheal/dashboard
+    tag: b20261113071011
+executor:
+  env:
+    CANARY_WINDOW_S: "30"
+    CONTAIN_FREEZE_TIMEOUT_S: "10"
+    PROMETHEUS_URL: http://prometheus-operated.monitoring.svc.cluster.local:9090
+    RESTORE_ENTROPY_IMAGE_PULL_SECRETS: ""
+    ROLLOUT_POLL_S: "5"
+    ROLLOUT_TIMEOUT_S: "180"
+    SNAPSHOT_CLASS: csi-hostpath-snapclass
+  image:
+    repository: kubeheal-registry:5000/kubeheal/executor
+    tag: b20261113071011
+fusionAgent:
+  image:
+    repository: kubeheal-registry:5000/kubeheal/fusion-agent
+    tag: b20261113071011
+healthAgent:
+  additionalWatchNamespaces: []
+  image:
+    repository: kubeheal-registry:5000/kubeheal/health-agent
+    tag: b20261113071011
+inference:
+  enabled: true
+  image:
+    repository: kubeheal-registry:5000/kubeheal/inference-server
+    tag: b20261113071011
+  topologySpread:
+    whenUnsatisfiable: ScheduleAnyway
+ingress:
+  className: traefik
+  enabled: true
+  host: ""
+killSwitch:
+  mode: test
+modelServers:
+  dcm:
+    image:
+      repository: kubeheal-registry:5000/kubeheal/dcm-server
+      tag: b20261113071011
+  health:
+    image:
+      repository: kubeheal-registry:5000/kubeheal/health-model-server
+      tag: b20261113071011
+  security:
+    image:
+      repository: kubeheal-registry:5000/kubeheal/security-model-server
+      tag: b20261113071011
+  topologySpread:
+    whenUnsatisfiable: ScheduleAnyway
+namespaceTierMap:
+  demo: dev
+namespaces:
+  quotas:
+    dev:
+      hard:
+        pods: "20"
+        requests.cpu: "2"
+        requests.memory: 4Gi
+      limits:
+      - default:
+          cpu: 500m
+          memory: 512Mi
+        defaultRequest:
+          cpu: 50m
+          memory: 64Mi
+        type: Container
+    prod:
+      hard:
+        pods: "40"
+        requests.cpu: "4"
+        requests.memory: 8Gi
+      limits:
+      - default:
+          cpu: 500m
+          memory: 512Mi
+        defaultRequest:
+          cpu: 50m
+          memory: 64Mi
+        type: Container
+    staging:
+      hard:
+        pods: "20"
+        requests.cpu: "2"
+        requests.memory: 4Gi
+      limits:
+      - default:
+          cpu: 500m
+          memory: 512Mi
+        defaultRequest:
+          cpu: 50m
+          memory: 64Mi
+        type: Container
+networkPolicy:
+  enabled: true
+  ingressControllerNamespace: kube-system
+  prometheusNamespace: monitoring
+redis:
+  persistence:
+    size: 1Gi
+securityAgent:
+  image:
+    repository: kubeheal-registry:5000/kubeheal/security-agent
+    tag: b20261113071011

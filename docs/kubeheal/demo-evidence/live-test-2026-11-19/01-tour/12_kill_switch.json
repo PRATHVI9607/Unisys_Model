@@ -1,0 +1,407 @@
+{
+    "mode": "test",
+    "readable": true,
+    "dry_run": true,
+    "history": [
+        {
+            "timestamp": "2026-11-12T09:03:11.978327+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-03b51c983dac4b608b2f200d96d096e7"
+        },
+        {
+            "timestamp": "2026-11-12T09:04:45.295679+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-091a34756cfa4ca8855658e07c5c78dc"
+        },
+        {
+            "timestamp": "2026-11-12T09:04:45.933988+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-205406604321436fab3ecb8770c53401"
+        },
+        {
+            "timestamp": "2026-11-12T09:04:46.313574+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-89a7c0bf201f4672af8b5c7d6a074e01"
+        },
+        {
+            "timestamp": "2026-11-12T09:04:48.534005+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-a7880a22679b4d9aa7b1677c3be3f192"
+        },
+        {
+            "timestamp": "2026-11-12T09:07:36.709923+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-029427e7012c4b4bb8aaf224931e30d3"
+        },
+        {
+            "timestamp": "2026-11-12T09:08:02.768766+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-0b330741c99c409f8c9372120f20621a"
+        },
+        {
+            "timestamp": "2026-11-12T09:08:07.655041+00:00",
+            "from": null,
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-ba271bb1edc94a9881fe55ba2f0268ff"
+        },
+        {
+            "timestamp": "2026-11-12T09:08:08.113338+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-bac649ba1f4b47c2ba1f102fca64f867"
+        },
+        {
+            "timestamp": "2026-11-12T12:59:25.991779+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-61b7080326cf4dcd9b4cefa27ea32553"
+        },
+        {
+            "timestamp": "2026-11-12T14:01:27.561579+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-49d238d0074b4d4c9e1a433a3969f43a"
+        },
+        {
+            "timestamp": "2026-11-12T14:01:43.005174+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-764213d5ad184ea3a774b556737dbf86"
+        },
+        {
+            "timestamp": "2026-11-12T14:05:20.766823+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-aabb492b1a7f4345b132b6d171d53fa2"
+        },
+        {
+            "timestamp": "2026-11-12T14:06:28.599494+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-8647c078790a4c038ab3189fd1212a5f"
+        },
+        {
+            "timestamp": "2026-11-12T14:07:04.470763+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-9d2911f16f194b3bb8793d85b070ed0d"
+        },
+        {
+            "timestamp": "2026-11-12T14:13:16.220454+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-80a30c21d4404ff4b479b58a55f38fab"
+        },
+        {
+            "timestamp": "2026-11-12T14:15:50.695127+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-bc36cc09cd644e47855af6e64950964b"
+        },
+        {
+            "timestamp": "2026-11-12T14:16:34.997329+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-eadd3b25e01b4abc85714355a8d6857b"
+        },
+        {
+            "timestamp": "2026-11-12T16:23:26.220889+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-56618d6bcc9d4fb8a85a7a211e571471"
+        },
+        {
+            "timestamp": "2026-11-12T18:04:21.096406+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-63bc648a3e134aed8266aee0fa617b72"
+        },
+        {
+            "timestamp": "2026-11-13T00:52:40.754176+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-86078357dcf34bdca6a602e4d17cc932"
+        },
+        {
+            "timestamp": "2026-11-13T01:41:03.442526+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-6592bd1f70cb4c54b7d611334cf5efb0"
+        },
+        {
+            "timestamp": "2026-11-13T01:49:38.715143+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-c933998a33b54989954921f1d70e3288"
+        },
+        {
+            "timestamp": "2026-11-13T01:50:15.556097+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-953bddd4f0684a42a9e9baab6b6cb9a4"
+        },
+        {
+            "timestamp": "2026-11-13T01:55:34.994624+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-a327306f5e9c4bb1a0e225e2120434c6"
+        },
+        {
+            "timestamp": "2026-11-13T01:56:14.040155+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-be1d2be26abc42e2930155d6ac965797"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:25.814305+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "dashboard",
+            "actor": "admin:dashboard-admin",
+            "ledger_id": "mode-a7225e03c2f24ee786bcaa06955be5ab"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:25.816380+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-dc6da11d6dc74a5fa756db0219d62e06"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:28.777112+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "dashboard",
+            "actor": "admin:dashboard-admin",
+            "ledger_id": "mode-1396ff7fc59b4b638c44b798dce7ee78"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:28.777374+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-91a592daf63c4ce685ab722364ede1c4"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:44.921260+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-b40258345f6745b5a15efc2ffa7fc5ed"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:44.921300+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "dashboard",
+            "actor": "admin:dashboard-admin",
+            "ledger_id": "mode-c9705fc1d8d34dbbb6d8fd9e805b999f"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:47.872547+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "dashboard",
+            "actor": "admin:dashboard-admin",
+            "ledger_id": "mode-35d2eee216f64c8c897656024b66ca8d"
+        },
+        {
+            "timestamp": "2026-11-13T02:00:47.872925+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-c887b8d27d3e4ccb89b53ee029674496"
+        },
+        {
+            "timestamp": "2026-11-13T13:00:49.105756+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-d77ceb0959a042f6923115f50f82e8ef"
+        },
+        {
+            "timestamp": "2026-11-13T13:00:50.622243+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-20f9c505357a4c9c86333b40fd9cf801"
+        },
+        {
+            "timestamp": "2026-11-13T13:52:41.002441+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-d2008d83a48f4becbaeeabf17abfb157"
+        },
+        {
+            "timestamp": "2026-11-13T13:53:49.489937+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-68629895bf2744b0b8e5ecc6e4b378bd"
+        },
+        {
+            "timestamp": "2026-11-13T13:56:53.328958+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-3636c445125d4c53b0827008457e7a36"
+        },
+        {
+            "timestamp": "2026-11-13T13:56:59.499106+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-08469333aa064e288be142b36196b329"
+        },
+        {
+            "timestamp": "2026-11-13T14:03:55.448481+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-e3bcfe1c766643288814e2b130cc4f87"
+        },
+        {
+            "timestamp": "2026-11-13T14:07:08.731791+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-44d7a44c551a42bf88eab172e534486a"
+        },
+        {
+            "timestamp": "2026-11-13T14:10:13.758826+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-441ad6cdea094ecf84e06d441cbed126"
+        },
+        {
+            "timestamp": "2026-11-13T14:12:54.938938+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-0ef0ab9abc174826b5de49d542020165"
+        },
+        {
+            "timestamp": "2026-11-13T16:30:10.015721+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "dashboard",
+            "actor": "admin:dashboard-admin",
+            "ledger_id": "mode-eb88c3e9a88c4cb588578dfcef1f6f59"
+        },
+        {
+            "timestamp": "2026-11-13T16:30:10.018182+00:00",
+            "from": "test",
+            "to": "enforce",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-89f36cd361924a529837f8ae38560c93"
+        },
+        {
+            "timestamp": "2026-11-13T16:30:14.948476+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "dashboard",
+            "actor": "admin:dashboard-admin",
+            "ledger_id": "mode-d80d72cc81e445b693046d7e1ff0d4b6"
+        },
+        {
+            "timestamp": "2026-11-13T16:30:14.948482+00:00",
+            "from": "enforce",
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-1df2bfe6fcba413ab37877ff27d32eae"
+        },
+        {
+            "timestamp": "2026-11-19T13:25:13.589502+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-d9a842455c02473e8e9b0c631de412c5"
+        },
+        {
+            "timestamp": "2026-11-19T13:37:45.770910+00:00",
+            "from": null,
+            "to": "test",
+            "source": "configmap",
+            "actor": null,
+            "ledger_id": "mode-a85c5eab8dad4114baf3f08ca1ae8e78"
+        }
+    ]
+}

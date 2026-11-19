@@ -1,0 +1,22 @@
+# keys naming a deleted scratch workload or scratch incident (scan 2026-11-19T13:36:54Z)
+string ttl=-1     kubeheal:baseline-candidate-rejected:prod:f5-scripted-prod-2a87df12
+string ttl=-1     kubeheal:baseline:dev:f10-scripted-dev-0eb23c99
+string ttl=-1     kubeheal:baseline:dev:f10-scripted-dev-30de436b
+string ttl=-1     kubeheal:baseline:dev:f10-scripted-dev-76471490
+string ttl=-1     kubeheal:baseline:dev:f10-scripted-dev-b3e95260
+string ttl=-1     kubeheal:baseline:dev:f5-scripted-dev-2a87df12
+string ttl=-1     kubeheal:baseline:prod:f10-scripted-prod-0eb23c99
+string ttl=-1     kubeheal:baseline:prod:f10-scripted-prod-30de436b
+string ttl=-1     kubeheal:baseline:prod:f10-scripted-prod-76471490
+string ttl=-1     kubeheal:baseline:prod:f10-scripted-prod-b3e95260
+string ttl=-1     kubeheal:baseline:prod:f5-scripted-prod-2a87df12
+string ttl=88208  kubeheal:exec:done:f10-bad-0eb23c99f638490e:patch:live
+string ttl=88554  kubeheal:exec:done:f10-bad-30de436bd53a4cee:patch:live
+string ttl=88120  kubeheal:exec:done:f10-good-0eb23c99f638490e:patch:live
+string ttl=88498  kubeheal:exec:done:f10-good-30de436bd53a4cee:patch:live
+string ttl=87408  kubeheal:exec:done:f10-good-819663274dd24da8:patch:live
+string ttl=-1     kubeheal:rollback:dev:f10-scripted-dev-0eb23c99
+string ttl=-1     kubeheal:rollback:dev:f10-scripted-dev-30de436b
+string ttl=-1     kubeheal:rollback:dev:f5-scripted-dev-2a87df12
+string ttl=-1     kubeheal:rollback:prod:f10-scripted-prod-0eb23c99
+string ttl=-1     kubeheal:rollback:prod:f10-scripted-prod-30de436b

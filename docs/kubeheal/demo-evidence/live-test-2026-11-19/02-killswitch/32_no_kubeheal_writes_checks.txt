@@ -1,0 +1,39 @@
+## ledger objects written since drift start 14:26:22Z (all incidents)
+14:27:06 inc-20261119-142706-1421079d/000001-detection.json
+14:27:06 inc-20261119-142706-1421079d/000002-scores.json
+14:27:06 inc-20261119-142706-1421079d/000003-decision.json
+14:27:06 inc-20261119-142706-1421079d/000004-approval_requested.json
+14:27:46 inc-20261119-142706-1421079d/000005-dry_run_approved.json
+14:27:46 inc-20261119-142706-1421079d/000005-request_accepted.json
+14:27:46 inc-20261119-142706-1421079d/000006-plan.json
+14:27:46 inc-20261119-142706-1421079d/000007-metrics_before.json
+14:27:46 inc-20261119-142706-1421079d/000008-blocked.json
+14:27:46 inc-20261119-142706-1421079d/000009-result.json
+14:27:46 inc-20261119-142706-1421079d/000010-executor_result.json
+14:28:23 inc-20261119-142823-c34f2b56/000001-detection.json
+14:28:23 inc-20261119-142823-c34f2b56/000002-scores.json
+14:28:23 inc-20261119-142823-c34f2b56/000003-decision.json
+14:28:23 inc-20261119-142823-c34f2b56/000004-observe_requested.json
+14:27:54 snapshot-11c4a1d661a0408e94e78cc59fd297cc/000001-rolling_snapshot_dry_run.json
+## write-type steps in the incident ledger (patched, intent_*, rolled_back, snapshot, quarantine):
+0
+## executor log, whole current log
+INFO:__main__:Executor started (consumer=executor-6f799bdf85-qz4ww)
+WARNING:agents.common.killswitch:KILL SWITCH mode None -> test (configmap)
+WARNING:__main__:executor mode None -> test (configmap)
+## executor image/command hint: any kube write in log? 0
+## events in prod since start (who scaled/created)
+70s Normal SuccessfulCreate replicaset/victim-app-794c946c47 Created pod: victim-app-794c946c47-9mmcs  
+70s Normal ScalingReplicaSet deployment/victim-app Scaled up replica set victim-app-794c946c47
+69s Normal Started pod/victim-app-794c946c47-9mmcs Container started   
+69s Normal Pulled pod/victim-app-794c946c47-9mmcs Container image "kubeheal-registry:5000/kubeheal/victim-app:b20261113071011" already present
+69s Normal Created pod/victim-app-794c946c47-9mmcs Container created   
+69s Normal Pulled pod/victim-app-794c946c47-9mmcs Container image "kubeheal-registry:5000/kubeheal/victim-app:b20261113071011" already present
+69s Normal Created pod/victim-app-794c946c47-9mmcs Container created   
+69s Normal Started pod/victim-app-794c946c47-9mmcs Container started   
+68s Warning Unhealthy pod/victim-app-794c946c47-9mmcs Readiness probe failed: Get "http://10.42.0.201:8000/health":
+67s Normal Killing pod/victim-app-7c8586cf67-vmlpj Stopping container victim-app  
+67s Normal SuccessfulDelete replicaset/victim-app-7c8586cf67 Deleted pod: victim-app-7c8586cf67-vmlpj  
+67s Normal ScalingReplicaSet deployment/victim-app Scaled down replica set victim-app-7c8586cf67
+## field managers before vs after
+True [['k3s', 'Update'], ['kubectl-client-side-apply', 'Update'], ['kubectl-patch', 'Update']]

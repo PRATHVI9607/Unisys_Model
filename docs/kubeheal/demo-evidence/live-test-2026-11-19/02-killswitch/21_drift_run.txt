@@ -1,0 +1,47 @@
+KubeHeal mode: test (Executor writes are blocked).
+Priming the victim metrics so each channel has live samples.
+sending traffic to prod/victim-app for 30s
+cpu_throttle_percent         series= 2 returned=yes sample=28.57142857142857
+cpu_usage_millicores         series= 1 returned=yes sample=261.9822284338027
+memory_rss_bytes             series= 1 returned=yes sample=72683520.0
+memory_working_set_bytes     series= 1 returned=yes sample=80896000.0
+memory_limit_bytes           series= 1 returned=yes sample=268435456.0
+cpu_limit_millicores         series= 1 returned=yes sample=500.0
+http_request_rate            series= 1 returned=yes sample=11.914943469086339
+http_error_rate              series= 1 returned=yes sample=2.0316500000000004
+http_p50_latency_ms          series= 6 returned=yes sample=194.92187500000003
+http_p99_latency_ms          series= 6 returned=yes sample=488.0882352941177
+http_p999_latency_ms         series= 6 returned=yes sample=498.80882352941177
+pod_restarts_total           series= 1 returned=yes sample=1.0
+network_receive_bytes        series= 1 returned=yes sample=4566.515337062155
+network_transmit_bytes       series= 1 returned=yes sample=3998.4269881043406
+disk_io_bytes                series= 1 returned=yes sample=47.572018618901716
+15/15 queries returned data (2026-11-19 19:57)
+Injecting prod/victim-app CPU request=50m and limit=50m.
+deployment.apps/victim-app patched
+Latest Fusion action (mode is test; inspect the action type and rationale):
+1795098426199-0
+incident_id
+inc-20261119-142706-1421079d
+action_type
+human_patch
+target
+{"namespace": "prod", "deployment": "victim-app", "pod": ""}
+confidence
+0.7316
+rationale
+Medium confidence. health_adj=0.73, sec_adj=0.54. Human approval.
+compound
+False
+nl_summary
+Health signal: label degradation, risk 0.61. top health factors cpu_throttle_mean, latency_p99_mean_s, cpu_limit_ratio.
+causal_chain
+[]
+outcome
+logged
+dry_run
+true
+timestamp_ms
+1795098426199
+Resetting victim CPU request and limit.
+deployment.apps/victim-app patched

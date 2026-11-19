@@ -1,0 +1,21 @@
+## victim-app before/after diff
+IDENTICAL
+## security-agent DaemonSet before/after diff (expect only generation)
+--- docs/kubeheal/demo-evidence/live-test-2026-11-19/03-d5-replay/21_secagent_ds_before.json	2026-11-19 20:18:20.978846400 +0530
++++ docs/kubeheal/demo-evidence/live-test-2026-11-19/03-d5-replay/51_secagent_ds_after.json	2026-11-19 20:19:12.953505100 +0530
+@@ -1,5 +1,5 @@
+ {
+- "generation": 25,
++ "generation": 27,
+  "spec_template": {
+   "metadata": {
+    "annotations": {
+## configmaps before/after
+IDENTICAL
+## replay leftovers in DS (volume/mount/env with replay or d5)
+0
+## volumesnapshots prod: 4 (before 4)
+No resources found in prod namespace.
+## quarantine artifacts: netpol prod 0; pods labelled quarantine 0
+## FALCO_MODE: FALCO_MODE=auto
+## mode: test

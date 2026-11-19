@@ -1,0 +1,9 @@
+{
+    "total_health_events": 47,
+    "total_security_events": 16,
+    "high_risk_health_events": 6,
+    "high_risk_security_events": 16,
+    "redis_connected": true,
+    "active_connections": 0,
+    "timestamp": "2026-11-19T13:50:39.944395"
+}

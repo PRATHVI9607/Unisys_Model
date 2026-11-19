@@ -1,0 +1,7 @@
+## dev victim-app before/after
+IDENTICAL
+## dev namespace labels before/after
+IDENTICAL: {"app.kubernetes.io/managed-by":"Helm","kubeheal/tier":"dev","kubernetes.io/metadata.name":"dev"}
+## contain keys after: 0
+## ledger writes since start
+## mode: test

@@ -1,0 +1,175 @@
+{
+  "context": "k3d-kubeheal",
+  "deployment": {
+    "field_managers": [
+      [
+        "k3s",
+        "Update"
+      ],
+      [
+        "kubectl-client-side-apply",
+        "Update"
+      ],
+      [
+        "kubectl-patch",
+        "Update"
+      ]
+    ],
+    "generation": 7,
+    "labels": {
+      "app.kubernetes.io/name": "victim-app",
+      "kubeheal.io/watch": "true"
+    },
+    "name": "victim-app",
+    "replicas_spec": 1,
+    "replicas_status": {
+      "availableReplicas": 1,
+      "readyReplicas": 1,
+      "replicas": 1
+    },
+    "revision": "6",
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "victim-app"
+      }
+    },
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/name": "victim-app",
+          "kubeheal.io/scrape": "true"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "kubeheal-registry:5000/kubeheal/victim-app:b20261113071011",
+            "imagePullPolicy": "IfNotPresent",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "victim-app",
+            "ports": [
+              {
+                "containerPort": 8000,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 10001,
+              "runAsNonRoot": true,
+              "runAsUser": 10001
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "terminationGracePeriodSeconds": 30
+      }
+    }
+  },
+  "hpas": [],
+  "networkpolicies": [],
+  "pods": [
+    {
+      "name": "victim-app-7cf49c8cf4-49b5t",
+      "owner": [
+        "victim-app-7cf49c8cf4"
+      ],
+      "phase": "Running",
+      "ready": true,
+      "resources": [
+        {
+          "limits": {
+            "cpu": "500m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          }
+        }
+      ],
+      "restarts": 1
+    }
+  ],
+  "pvcs": [],
+  "replicasets": [
+    {
+      "name": "victim-app-558564f5cc",
+      "replicas": 0,
+      "revision": "5"
+    },
+    {
+      "name": "victim-app-55b977bd49",
+      "replicas": 0,
+      "revision": "1"
+    },
+    {
+      "name": "victim-app-57c6599785",
+      "replicas": 0,
+      "revision": "4"
+    },
+    {
+      "name": "victim-app-7cf49c8cf4",
+      "replicas": 1,
+      "revision": "6"
+    },
+    {
+      "name": "victim-app-7d99dfbfc4",
+      "replicas": 0,
+      "revision": "2"
+    }
+  ],
+  "services": [
+    "victim-app"
+  ]
+}

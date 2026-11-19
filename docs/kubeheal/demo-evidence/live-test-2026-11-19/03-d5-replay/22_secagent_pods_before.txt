@@ -1,0 +1,3 @@
+security-agent-f67qr 1/1 Running 0 k3d-kubeheal-agent-0
+security-agent-g7887 1/1 Running 0 k3d-kubeheal-server-0
+security-agent-k2dl6 1/1 Running 0 k3d-kubeheal-agent-1

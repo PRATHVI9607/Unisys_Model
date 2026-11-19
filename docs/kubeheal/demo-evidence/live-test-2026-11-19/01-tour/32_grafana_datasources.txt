@@ -1,0 +1,2 @@
+Alertmanager alertmanager http://monitoring-kube-prometheus-alertmanager.monitoring:9093/
+Prometheus prometheus http://monitoring-kube-prometheus-prometheus.monitoring:9090/

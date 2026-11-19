@@ -1,0 +1,25 @@
+syscall group -> name used: {'read': 'open_r', 'write': 'open_w', 'open': 'creat', 'rename': 'rename', 'unlink': 'unlink', 'truncate': 'ftruncate', 'network': 'accept', 'mmap': 'mmap', 'exec': 'execve', 'chmod': 'chmod'}
+
+1. eventless window (what the quiet path sends)
+  label=suspicious risk=0.4497 set=['suspicious'] probs={'benign': 0.0007, 'suspicious': 0.9993, 'ransomware': 0.0, 'exfiltration': 0.0}
+  top SHAP: [('frac_write', None, 7.52), ('events_per_s', 0.0, 1.58), ('n_events', 0.0, 1.55), ('files_written_per_s', 0.0, 1.19)]
+
+2. same window, but every missing frac_* / recent_* set to 0.0 instead of missing
+  label=suspicious risk=0.4496 set=['suspicious'] probs={'benign': 0.0012, 'suspicious': 0.9988, 'ransomware': 0.0, 'exfiltration': 0.0}
+  top SHAP: [('frac_write', 0.0, 7.52), ('events_per_s', 0.0, 1.58), ('n_events', 0.0, 1.55), ('files_written_per_s', 0.0, 1.19)]
+
+3. one read event
+  label=suspicious risk=0.4500 set=['suspicious'] probs={'benign': 0.0001, 'suspicious': 0.9998, 'ransomware': 0.0, 'exfiltration': 0.0}
+  top SHAP: [('frac_write', 0.0, 7.51), ('events_per_s', 0.016666666666666666, 1.59), ('n_events', 1.0, 1.56), ('unique_dirs', 1.0, -1.2)]
+
+4. 28 Falco-style events: 26 open_r (open for read) over 2 files + 2 open_w (open for write) on a log file
+  label=benign risk=0.2467 set=[] probs={'benign': 0.7521, 'suspicious': 0.0048, 'ransomware': 0.0031, 'exfiltration': 0.24}
+  top SHAP: [('entropy_mean', None, -4.27), ('recent_events_per_s', None, -2.47), ('unique_paths', 3.0, 0.84), ('frac_unlink', 0.0, -0.71)]
+
+4b. 26 events including 6 `creat` (file creation) calls - NOT an ordinary read-only window
+  label=benign risk=0.0507 set=['benign'] probs={'benign': 0.9983, 'suspicious': 0.0015, 'ransomware': 0.0, 'exfiltration': 0.0002}
+  top SHAP: [('entropy_mean', None, -2.41), ('unique_paths', 2.0, 2.36), ('recent_events_per_s', None, -2.05), ('recent_unique_files', 2.0, 1.76)]
+
+5. 30 open_r events on one file
+  label=benign risk=0.0576 set=['benign'] probs={'benign': 0.9814, 'suspicious': 0.0182, 'ransomware': 0.0, 'exfiltration': 0.0004}
+  top SHAP: [('entropy_mean', None, -2.49), ('unique_paths', 1.0, 2.37), ('recent_events_per_s', None, -2.1), ('recent_unique_files', 1.0, 1.77)]

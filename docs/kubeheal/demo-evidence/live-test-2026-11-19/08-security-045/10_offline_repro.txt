@@ -1,0 +1,37 @@
+model_version security-5.0.0-c6fa12d8 | labels ['benign', 'suspicious', 'ransomware', 'exfiltration'] | class_risk [0.05, 0.45, 0.95, 0.85]
+
+=== idle, zero counters: net_out_bytes=0.0 write_bytes=0.0 window_s=60.0
+ features present: {'n_events': 0.0, 'events_per_s': 0.0, 'unique_paths': 0.0, 'unique_dirs': 0.0, 'files_written_per_s': 0.0, 'ransom_note': 0.0, 'n_entropy_samples': 0.0, 'write_bytes_per_s': 0.0, 'net_out_bytes_per_s': 0.0, 'n_files_transformed': 0.0}
+ features missing: 35 of 45
+ label: suspicious | risk: 0.4497 | prediction_set: ['suspicious'] | uncertain: False
+ probs: {'benign': 0.000702, 'suspicious': 0.999287, 'ransomware': 3e-06, 'exfiltration': 8e-06}
+ top factors (SHAP toward the predicted class):
+    frac_write value= None contribution= 7.5164
+    events_per_s value= 0.0 contribution= 1.5778
+    n_events value= 0.0 contribution= 1.5518
+    files_written_per_s value= 0.0 contribution= 1.1935
+    unique_dirs value= 0.0 contribution= -1.0427
+
+=== idle, small counters (500 B out, 2 KB written in 60 s): net_out_bytes=500.0 write_bytes=2048.0 window_s=60.0
+ features present: {'n_events': 0.0, 'events_per_s': 0.0, 'unique_paths': 0.0, 'unique_dirs': 0.0, 'files_written_per_s': 0.0, 'ransom_note': 0.0, 'n_entropy_samples': 0.0, 'write_bytes_per_s': 34.13333333333333, 'net_out_bytes_per_s': 8.333333333333334, 'n_files_transformed': 0.0}
+ features missing: 35 of 45
+ label: suspicious | risk: 0.4497 | prediction_set: ['suspicious'] | uncertain: False
+ probs: {'benign': 0.000689, 'suspicious': 0.999299, 'ransomware': 3e-06, 'exfiltration': 9e-06}
+ top factors (SHAP toward the predicted class):
+    frac_write value= None contribution= 7.4999
+    events_per_s value= 0.0 contribution= 1.5859
+    n_events value= 0.0 contribution= 1.5516
+    files_written_per_s value= 0.0 contribution= 1.1906
+    unique_dirs value= 0.0 contribution= -1.0483
+
+=== idle, larger counters (50 KB out, 200 KB written in 60 s): net_out_bytes=50000.0 write_bytes=200000.0 window_s=60.0
+ features present: {'n_events': 0.0, 'events_per_s': 0.0, 'unique_paths': 0.0, 'unique_dirs': 0.0, 'files_written_per_s': 0.0, 'ransom_note': 0.0, 'n_entropy_samples': 0.0, 'write_bytes_per_s': 3333.3333333333335, 'net_out_bytes_per_s': 833.3333333333334, 'n_files_transformed': 0.0}
+ features missing: 35 of 45
+ label: suspicious | risk: 0.45 | prediction_set: ['suspicious'] | uncertain: False
+ probs: {'benign': 3.7e-05, 'suspicious': 0.999959, 'ransomware': 1e-06, 'exfiltration': 3e-06}
+ top factors (SHAP toward the predicted class):
+    frac_write value= None contribution= 8.039
+    n_events value= 0.0 contribution= 1.4479
+    events_per_s value= 0.0 contribution= 1.4302
+    files_written_per_s value= 0.0 contribution= 1.2541
+    net_out_bytes_per_s value= 833.3333333333334 contribution= 1.0281

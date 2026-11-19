@@ -1,0 +1,37 @@
+# scratch cleanup 2026-11-19T13:30:39Z context k3d-kubeheal
+label check dev/f10-scripted-dev-0eb23c99: F10
+deployment.apps "f10-scripted-dev-0eb23c99" deleted from dev namespace
+service "f10-scripted-dev-0eb23c99" deleted from dev namespace
+label check dev/f10-scripted-dev-30de436b: F10
+deployment.apps "f10-scripted-dev-30de436b" deleted from dev namespace
+service "f10-scripted-dev-30de436b" deleted from dev namespace
+label check dev/f10-scripted-dev-76471490: F10
+deployment.apps "f10-scripted-dev-76471490" deleted from dev namespace
+service "f10-scripted-dev-76471490" deleted from dev namespace
+label check dev/f10-scripted-dev-b3e95260: F10
+deployment.apps "f10-scripted-dev-b3e95260" deleted from dev namespace
+service "f10-scripted-dev-b3e95260" deleted from dev namespace
+label check dev/f5-scripted-dev-2a87df12: F5
+deployment.apps "f5-scripted-dev-2a87df12" deleted from dev namespace
+service "f5-scripted-dev-2a87df12" deleted from dev namespace
+label check prod/f10-scripted-prod-0eb23c99: F10
+deployment.apps "f10-scripted-prod-0eb23c99" deleted from prod namespace
+service "f10-scripted-prod-0eb23c99" deleted from prod namespace
+label check prod/f10-scripted-prod-30de436b: F10
+deployment.apps "f10-scripted-prod-30de436b" deleted from prod namespace
+service "f10-scripted-prod-30de436b" deleted from prod namespace
+label check prod/f10-scripted-prod-76471490: F10
+deployment.apps "f10-scripted-prod-76471490" deleted from prod namespace
+service "f10-scripted-prod-76471490" deleted from prod namespace
+label check prod/f10-scripted-prod-b3e95260: F10
+deployment.apps "f10-scripted-prod-b3e95260" deleted from prod namespace
+service "f10-scripted-prod-b3e95260" deleted from prod namespace
+label check prod/f5-scripted-prod-2a87df12: F5
+deployment.apps "f5-scripted-prod-2a87df12" deleted from prod namespace
+service "f5-scripted-prod-2a87df12" deleted from prod namespace
+dev deployment.apps/victim-app
+dev service/victim-app
+dev pod/victim-app-7cf49c8cf4-49b5t
+prod deployment.apps/victim-app
+prod service/victim-app
+prod pod/victim-app-794c946c47-59vhx

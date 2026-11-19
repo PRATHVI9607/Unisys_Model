@@ -1,0 +1,8 @@
+## 1 ConfigMap:  test
+## 2 Dashboard API: mode test readable True dry_run True history rows 50
+## 3 Fusion logs (mode lines, both replicas)
+pod/fusion-agent-7c8898cb55-2qfsf: WARNING:agents.common.killswitch:KILL SWITCH mode None -> test (configmap)
+pod/fusion-agent-7c8898cb55-jzlcf: WARNING:agents.common.killswitch:KILL SWITCH mode None -> test (configmap)
+## 4 Executor log (mode lines)
+WARNING:agents.common.killswitch:KILL SWITCH mode None -> test (configmap)
+WARNING:__main__:executor mode None -> test (configmap)

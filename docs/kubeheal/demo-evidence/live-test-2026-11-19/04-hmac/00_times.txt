@@ -1,0 +1,2 @@
+step4 start 2026-11-19T14:52:33Z; mode test; lock held
+step4 end 2026-11-19T14:52:56Z; lock released

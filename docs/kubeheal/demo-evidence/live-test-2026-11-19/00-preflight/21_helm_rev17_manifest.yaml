@@ -1,0 +1,1491 @@
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    kubeheal/tier: prod
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging
+  labels:
+    kubeheal/tier: staging
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+  labels:
+    kubeheal/tier: dev
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: kubeheal
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-inference-from-agents-and-prometheus
+  namespace: kubeheal
+spec:
+  podSelector:
+    matchLabels: {app: kubeheal-inference}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [health-agent, security-agent]
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - {protocol: TCP, port: 8000}
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-inference-from-p11-k6
+  namespace: kubeheal
+spec:
+  podSelector:
+    matchLabels: {app: kubeheal-inference}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        # A podSelector without a namespaceSelector is scoped to this NetworkPolicy's namespace.
+        - podSelector:
+            matchLabels: {app: kubeheal-p11-k6}
+      ports:
+        - {protocol: TCP, port: 8000}
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-redis-from-kubeheal-components
+  namespace: kubeheal
+spec:
+  podSelector:
+    matchLabels: {app: redis}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [health-agent, security-agent, fusion-agent, executor, kubeheal-dashboard]
+      ports:
+        - {protocol: TCP, port: 6379}
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dashboard-from-ingress-and-prometheus
+  namespace: kubeheal
+spec:
+  podSelector:
+    matchLabels: {app: kubeheal-dashboard}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - {protocol: TCP, port: 5000}
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-agent-metrics-from-prometheus
+  namespace: kubeheal
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [health-agent, security-agent, fusion-agent, executor]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - {protocol: TCP, port: 8080}
+        - {protocol: TCP, port: 8081}
+        - {protocol: TCP, port: 9100}
+        - {protocol: TCP, port: 9100}
+
+---
+# Source: kubeheal/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-minio-from-ledger-writers
+  namespace: kubeheal
+spec:
+  podSelector:
+    matchLabels: {app: minio}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [fusion-agent, executor, health-agent, minio-bootstrap, kubeheal-dashboard]
+      ports:
+        - {protocol: TCP, port: 9000}
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kubeheal-quota
+  namespace: prod
+  labels:
+    kubeheal/tier: prod
+spec:
+  hard:
+    pods: "40"
+    requests.cpu: "4"
+    requests.memory: 8Gi
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kubeheal-quota
+  namespace: staging
+  labels:
+    kubeheal/tier: staging
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "2"
+    requests.memory: 4Gi
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kubeheal-quota
+  namespace: dev
+  labels:
+    kubeheal/tier: dev
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "2"
+    requests.memory: 4Gi
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kubeheal-limits
+  namespace: prod
+  labels:
+    kubeheal/tier: prod
+spec:
+  limits:
+    - default:
+        cpu: 500m
+        memory: 512Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      type: Container
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kubeheal-limits
+  namespace: staging
+  labels:
+    kubeheal/tier: staging
+spec:
+  limits:
+    - default:
+        cpu: 500m
+        memory: 512Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      type: Container
+
+---
+# Source: kubeheal/templates/namespaces.yaml
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kubeheal-limits
+  namespace: dev
+  labels:
+    kubeheal/tier: dev
+spec:
+  limits:
+    - default:
+        cpu: 500m
+        memory: 512Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      type: Container
+
+---
+# Source: kubeheal/templates/inference.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kubeheal-inference
+  namespace: kubeheal
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: kubeheal-inference}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# ---- ServiceAccounts ------------------------------------------------------
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: health-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: security-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: fusion-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: dashboard, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# Model servers never talk to the Kubernetes API: no token is mounted.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: health-model, namespace: kubeheal}
+automountServiceAccountToken: false
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: security-model, namespace: kubeheal}
+automountServiceAccountToken: false
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: dcm, namespace: kubeheal}
+automountServiceAccountToken: false
+
+---
+# Source: kubeheal/templates/containment-hmac-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: kubeheal-containment-hmac
+  namespace: kubeheal
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: containment-auth
+type: Opaque
+data:
+  key: "<redacted>"
+
+---
+# Source: kubeheal/templates/kill-switch.yaml
+# Kill switch (P3). A fresh install starts in `test` (dry run): nothing writes to the cluster until
+# a cluster admin flips this to `enforce`.
+#   kubectl --context k3d-kubeheal -n kubeheal patch configmap kubeheal-mode --type merge -p '{"data":{"mode":"enforce"}}'
+# Per-namespace override (can only make a namespace stricter):  kubectl label ns prod kubeheal/mode=test
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeheal-mode
+  namespace: kubeheal
+data:
+  mode: "test"
+
+---
+# Source: kubeheal/templates/minio.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeheal-minio-ledger-policy
+  namespace: kubeheal
+data:
+  ledger-policy.json: |
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": ["s3:ListBucket", "s3:ListBucketVersions", "s3:GetBucketLocation", "s3:GetBucketVersioning"],
+          "Resource": ["arn:aws:s3:::kubeheal-ledger"]
+        },
+        {
+          "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:PutObject"],
+          "Resource": ["arn:aws:s3:::kubeheal-ledger/*"]
+        }
+      ]
+    }
+
+---
+# Source: kubeheal/templates/monitoring.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeheal-prometheus-adapter-rule
+  namespace: kubeheal
+  labels:
+    app: kubeheal-prometheus-adapter-rule
+data:
+  README: |
+    prometheus-adapter rule behind the model server HPA (hpa.mode=queue). prometheus-adapter does not
+    read this ConfigMap by itself: merge rule.yaml into its `rules.custom` (Helm values of the
+    prometheus-adapter chart) or into its config ConfigMap, then restart the adapter. Check with:
+      kubectl get --raw "/apis/custom.metrics.k8s.io/v1beta1/namespaces/kubeheal/pods/*/kubeheal_model_inflight_requests"
+    The adapter needs `namespace` and `pod` labels on the series: see the ConfigMap
+    kubeheal-prometheus-scrape-snippet.
+    Series: the per-pod gauge kubeheal_model_inflight_requests exported by the inference service and every legacy model server. It counts
+    scoring requests running plus waiting for a worker (health and metrics routes are not counted).
+  rule.yaml: |
+    - seriesQuery: 'kubeheal_model_inflight_requests{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: {resource: namespace}
+          pod: {resource: pod}
+      name:
+        as: "kubeheal_model_inflight_requests"
+      metricsQuery: "avg(<<.Series>>{<<.LabelMatchers>>}) by (<<.GroupBy>>)"
+
+---
+# Source: kubeheal/templates/monitoring.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeheal-prometheus-scrape-snippet
+  namespace: kubeheal
+data:
+  README: |
+    One Prometheus scrape job covering every KubeHeal component. Each pod carries prometheus.io/scrape,
+    prometheus.io/path and prometheus.io/port annotations (health agent, fusion agent, security agent,
+    executor, dashboard, the inference service and the legacy model servers when enabled), so new components and ports are picked up without
+    editing this job. Merge scrape-job.yaml into the scrape_configs of your Prometheus. No
+    ServiceMonitor is created (no CRD dependency).
+  scrape-job.yaml: |
+    - job_name: kubeheal-pods
+      kubernetes_sd_configs:
+        - role: pod
+          namespaces:
+            names: [kubeheal]
+      relabel_configs:
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+          action: keep
+          regex: "true"
+        - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+          action: replace
+          target_label: __metrics_path__
+          regex: (.+)
+        - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+          action: replace
+          regex: ([^:]+)(?::\d+)?;(\d+)
+          replacement: $1:$2
+          target_label: __address__
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+        - source_labels: [__meta_kubernetes_pod_label_app]
+          target_label: app
+
+---
+# Source: kubeheal/templates/minio.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minio-data
+  namespace: kubeheal
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: "2Gi"
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# ---- Read-only observer (agents, dashboard) ---------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubeheal-observer}
+rules:
+  - apiGroups: [""]
+    resources: [pods, services, namespaces, persistentvolumeclaims, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies, ingresses]
+    verbs: [get, list, watch]
+  - apiGroups: [snapshot.storage.k8s.io]
+    resources: [volumesnapshots]
+    verbs: [get, list, watch]
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# Health Agent failure evidence (V5-D1): the Health Agent lists the pods of the Deployments it
+# watches (waiting reasons, OOMKilled, readiness) and the HorizontalPodAutoscalers. This is a
+# separate read-only ClusterRole, used ONLY through namespaced RoleBindings, so kubeheal-observer
+# (shared with the Security Agent and the dashboard) is not widened and the autoscaling read
+# exists only in explicitly selected watch namespaces. No write verb.
+# The `pods list` rule duplicates what kubeheal-observer already grants cluster-wide; it is kept so the
+# Health Agent's need stays explicit if the observer role is ever narrowed. Only the HPA read is new.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubeheal-health-agent-read}
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [list]
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# Fusion only needs namespace labels (tier, protected, mode override).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubeheal-namespace-reader}
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, list, watch]
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# ---- Executor: cluster-wide READ, write only inside protected namespaces ----
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubeheal-executor-read}
+rules:
+  - apiGroups: [""]
+    resources: [pods, namespaces, persistentvolumeclaims]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets]
+    verbs: [get, list, watch]
+  - apiGroups: [snapshot.storage.k8s.io]
+    resources: [volumesnapshots, volumesnapshotclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses]
+    verbs: [get, list, watch]
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubeheal-executor-entropy-read}
+rules:
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+
+---
+# Source: kubeheal/templates/rbac.yaml
+# The write rules are a ClusterRole used ONLY through namespaced RoleBindings below, so the
+# permissions exist in prod, staging and dev and nowhere else.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kubeheal-executor-write}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [patch]
+  - apiGroups: [apps]
+    resources: [deployments/scale, statefulsets/scale]
+    verbs: [patch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [patch]
+  - apiGroups: [""]
+    resources: [persistentvolumeclaims]
+    verbs: [create]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies]
+    verbs: [create, delete]
+  - apiGroups: [snapshot.storage.k8s.io]
+    resources: [volumesnapshots]
+    verbs: [create, delete]
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create, delete]
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kubeheal-observer}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-observer}
+subjects:
+  - {kind: ServiceAccount, name: health-agent, namespace: kubeheal}
+  - {kind: ServiceAccount, name: security-agent, namespace: kubeheal}
+  - {kind: ServiceAccount, name: dashboard, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kubeheal-namespace-reader}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-namespace-reader}
+subjects:
+  - {kind: ServiceAccount, name: fusion-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kubeheal-executor-read}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-read}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/kill-switch.yaml
+# Components read it (get/list/watch limited to this one ConfigMap).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: kubeheal-mode-reader, namespace: kubeheal}
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [kubeheal-mode]
+    verbs: [get, list, watch]
+
+---
+# Source: kubeheal/templates/kill-switch.yaml
+# Only this admin Role may modify it. It is bound to the dashboard ServiceAccount, whose toggle
+# endpoint requires the admin token (P8); every other component has read access only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: kubeheal-mode-admin, namespace: kubeheal}
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [kubeheal-mode]
+    verbs: [get, patch, update]
+
+---
+# Source: kubeheal/templates/kill-switch.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-mode-reader, namespace: kubeheal}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kubeheal-mode-reader}
+subjects:
+  - {kind: ServiceAccount, name: fusion-agent, namespace: kubeheal}
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+  - {kind: ServiceAccount, name: dashboard, namespace: kubeheal}
+  # V5-D5 (baseline promotion is a dry run in mode test) and V5-S5 (the freeze re-checks the mode): read only
+  - {kind: ServiceAccount, name: health-agent, namespace: kubeheal}
+  - {kind: ServiceAccount, name: security-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/kill-switch.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-mode-admin, namespace: kubeheal}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kubeheal-mode-admin}
+subjects:
+  - {kind: ServiceAccount, name: dashboard, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-health-agent-read, namespace: prod}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-health-agent-read}
+subjects:
+  - {kind: ServiceAccount, name: health-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-health-agent-read, namespace: staging}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-health-agent-read}
+subjects:
+  - {kind: ServiceAccount, name: health-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-health-agent-read, namespace: dev}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-health-agent-read}
+subjects:
+  - {kind: ServiceAccount, name: health-agent, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-executor-entropy-read, namespace: prod}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-entropy-read}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-executor-entropy-read, namespace: staging}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-entropy-read}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-executor-entropy-read, namespace: dev}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-entropy-read}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-executor-write, namespace: prod}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-write}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-executor-write, namespace: staging}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-write}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeheal-executor-write, namespace: dev}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kubeheal-executor-write}
+subjects:
+  - {kind: ServiceAccount, name: executor, namespace: kubeheal}
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: health-agent
+  namespace: kubeheal
+  labels: {app: health-agent}
+spec:
+  ports: [{port: 8080, targetPort: 8080, protocol: TCP}]
+  selector: {app: health-agent}
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: fusion-agent
+  namespace: kubeheal
+  labels: {app: fusion-agent}
+spec:
+  ports: [{port: 8081, targetPort: 8081, protocol: TCP}]
+  selector: {app: fusion-agent}
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubeheal-dashboard
+  namespace: kubeheal
+  labels: {app: kubeheal-dashboard}
+spec:
+  ports: [{port: 5000, targetPort: 5000, protocol: TCP}]
+  selector: {app: kubeheal-dashboard}
+
+---
+# Source: kubeheal/templates/inference.yaml
+apiVersion: v1
+kind: Service
+metadata: {name: kubeheal-inference, namespace: kubeheal}
+spec:
+  selector: {app: kubeheal-inference}
+  ports: [{port: 8000, targetPort: 8000, name: http}]
+
+---
+# Source: kubeheal/templates/minio.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: kubeheal
+  labels:
+    app: minio
+spec:
+  selector:
+    app: minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+    - name: console
+      port: 9001
+      targetPort: console
+
+---
+# Source: kubeheal/templates/redis.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-master
+  namespace: kubeheal
+  labels:
+    app: redis
+spec:
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: security-agent
+  namespace: kubeheal
+spec:
+  selector:
+    matchLabels: {app: security-agent}
+  template:
+    metadata:
+      labels: {app: security-agent}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "9100"
+    spec:
+      serviceAccountName: security-agent
+      hostPID: true          # read /proc/<pid> of every pod; the agent never writes to Kubernetes or kills a process
+      
+      containers:
+        - name: agent
+          image: "kubeheal-registry:5000/kubeheal/security-agent:b20261113071011"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: metrics, containerPort: 9100}
+          securityContext:
+            privileged: false
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              # SYS_PTRACE: read /proc/<pid>/mem for mmap entropy. DAC_READ_SEARCH: read files across containers.
+              add: ["SYS_PTRACE", "DAC_READ_SEARCH"]
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: PROC_ROOT, value: /proc}
+            - {name: NAMESPACE_TIER_MAP, value: "demo=dev"}
+            # The cgroup freeze consumer reads only the stream of its own node; without NODE_NAME it does not start.
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            # The agent never freezes its own pod. Its own cgroup path is "0::/" (a private cgroup namespace), so the
+            # pod UID from the downward API is what identifies it; without POD_UID every freeze is refused.
+            - name: POD_UID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: CGROUP_ROOT, value: /host/cgroup}
+            # Must equal the Executor's: the agent refuses a freeze outside the namespaces the Executor may act in.
+            - {name: EXEC_NAMESPACES, value: "prod,staging,dev"}
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@redis-master:6379"
+            - name: CONTAIN_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-containment-hmac
+                  key: key
+            - {name: INFERENCE_URL, value: "http://kubeheal-inference:8000"}
+            # auto | live | off | replay. Replay is an explicit opt-in only (agents/security_agent/falco_client.py).
+            - {name: FALCO_MODE, value: "auto"}
+            - {name: FALCO_EVENTS_PATH, value: "/var/run/falco/events.jsonl"}
+            - {name: NAMESPACE, value: "kubeheal"}
+            - {name: LOG_LEVEL, value: "INFO"}
+            
+          livenessProbe:
+            exec:
+              command: ["python", "-c", "import redis,os; redis.from_url(os.environ['REDIS_URL']).ping()"]
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            failureThreshold: 3
+          
+          volumeMounts:
+            - {name: sys, mountPath: /sys, readOnly: true}
+            - {name: falco-events, mountPath: /var/run/falco, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            # READ-WRITE host cgroup tree, separate from the read-only /sys above. Used only by write_cgroup_freeze.
+            - {name: host-cgroup, mountPath: /host/cgroup}
+      volumes:
+        - name: sys
+          hostPath: {path: /sys}
+        - name: host-cgroup
+          hostPath: {path: /sys/fs/cgroup, type: Directory}
+        - name: falco-events
+          hostPath: {path: /var/run/falco, type: DirectoryOrCreate}
+        - name: tmp
+          emptyDir: {}
+      nodeSelector:
+        kubernetes.io/arch: amd64
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: health-agent
+  namespace: kubeheal
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: health-agent}
+  template:
+    metadata:
+      labels: {app: health-agent}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: health-agent
+      
+      containers:
+        - name: agent
+          image: "kubeheal-registry:5000/kubeheal/health-agent:b20261113071011"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {containerPort: 8080, name: http}
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@redis-master:6379"
+            # The baseline promotion ledger (V5-D5): every promotion is a ledger entry written before the overwrite.
+            - {name: LEDGER_BACKEND, value: minio}
+            - {name: MINIO_ENDPOINT, value: "minio:9000"}
+            - {name: MINIO_BUCKET, value: "kubeheal-ledger"}
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: secret-key
+            - {name: INFERENCE_URL, value: "http://kubeheal-inference:8000"}
+            # The kill-switch mode decides whether a baseline promotion is a dry run (V5-D5). Without this the Health
+            # Agent does not read the mode, which is "unknown" = test, and promotion stays a dry run.
+            - {name: HEALTH_MODE_WATCH, value: "on"}
+            - {name: NAMESPACE_TIER_MAP, value: "demo=dev"}
+            - {name: WATCH_NAMESPACES, value: "prod,staging,dev" }
+            - {name: PROMETHEUS_URL, value: "http://prometheus-operated.monitoring.svc.cluster.local:9090"}
+            - {name: NAMESPACE, value: "kubeheal"}
+            - {name: LOG_LEVEL, value: "INFO"}
+            
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          
+          
+      
+      nodeSelector:
+        kubernetes.io/arch: amd64
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fusion-agent
+  namespace: kubeheal
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: fusion-agent}
+  template:
+    metadata:
+      labels: {app: fusion-agent}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8081"
+    spec:
+      serviceAccountName: fusion-agent
+      
+      containers:
+        - name: agent
+          image: "kubeheal-registry:5000/kubeheal/fusion-agent:b20261113071011"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {containerPort: 8081, name: http}
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@redis-master:6379"
+            - {name: LEDGER_BACKEND, value: minio}
+            - {name: MINIO_ENDPOINT, value: "minio:9000"}
+            - {name: MINIO_BUCKET, value: "kubeheal-ledger"}
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: secret-key
+            - {name: BURN_IN_MODE, value: "false"}
+            - {name: NAMESPACE, value: "kubeheal"}
+            - {name: LOG_LEVEL, value: "INFO"}
+            
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          
+          
+      
+      nodeSelector:
+        kubernetes.io/arch: amd64
+
+---
+# Source: kubeheal/templates/agents.yaml
+# The Executor is the only component with write permissions (RBAC: executor ServiceAccount). It trusts
+# every message on the kubeheal.exec stream, hence the Redis password and NetworkPolicy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: executor
+  namespace: kubeheal
+  labels: {app: executor}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: executor}
+  template:
+    metadata:
+      labels: {app: executor}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "9100"
+    spec:
+      serviceAccountName: executor
+      
+      containers:
+        - name: executor
+          image: "kubeheal-registry:5000/kubeheal/executor:b20261113071011"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: metrics, containerPort: 9100}
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: METRICS_PORT, value: "9100"}
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@redis-master:6379"
+            - name: CONTAIN_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-containment-hmac
+                  key: key
+            - {name: EXEC_NAMESPACES, value: "prod,staging,dev"}
+            - {name: RESTORE_ENTROPY_IMAGE, value: "kubeheal-registry:5000/kubeheal/executor:b20261113071011"}
+            - {name: LEDGER_BACKEND, value: minio}
+            - {name: MINIO_ENDPOINT, value: "minio:9000"}
+            - {name: MINIO_BUCKET, value: "kubeheal-ledger"}
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: secret-key
+            # Always rendered, taken from executor.env (chosen defaults, not measurements). An empty
+            # value is rendered as empty and the Executor then escalates config_missing (fail closed).
+            - {name: PROMETHEUS_URL, value: "http://prometheus-operated.monitoring.svc.cluster.local:9090"}
+            - {name: SNAPSHOT_CLASS, value: "csi-hostpath-snapclass"}
+            - {name: CANARY_WINDOW_S, value: "30"}
+            - {name: ROLLOUT_TIMEOUT_S, value: "180"}
+            - {name: ROLLOUT_POLL_S, value: "5"}
+            - {name: CONTAIN_FREEZE_TIMEOUT_S, value: "10"}
+            - {name: RESTORE_ENTROPY_IMAGE_PULL_SECRETS, value: ""}
+            
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          # The Executor has no HTTP health route; main() starts the metrics listener before anything
+          # that touches Redis, so a TCP probe on it is not killed by a Redis outage. Probe timings are
+          # chosen, not measured (no Executor probe exists in k8s/executor-deployment.yaml).
+          readinessProbe:
+            tcpSocket: {port: metrics}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: metrics}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      nodeSelector:
+        kubernetes.io/arch: amd64
+
+---
+# Source: kubeheal/templates/agents.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeheal-dashboard
+  namespace: kubeheal
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: kubeheal-dashboard}
+  template:
+    metadata:
+      labels: {app: kubeheal-dashboard}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "5000"
+    spec:
+      serviceAccountName: dashboard
+      
+      containers:
+        - name: dashboard
+          image: "kubeheal-registry:5000/kubeheal/dashboard:b20261113071011"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {containerPort: 5000, name: http}
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@redis-master:6379"
+            - name: KUBEHEAL_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-dashboard-admin
+                  key: token
+            # Always minio: without it the dashboard logs a warning and uses its own empty in-memory ledger.
+            # It uses the same MinIO user as fusion and executor (minio.clientSecret, policy
+            # kubeheal-ledger-writer: list, get and put on the ledger bucket), which is what it needs.
+            - {name: LEDGER_BACKEND, value: minio}
+            - {name: MINIO_ENDPOINT, value: "minio:9000"}
+            - {name: MINIO_BUCKET, value: "kubeheal-ledger"}
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-client
+                  key: secret-key
+            - {name: LOG_LEVEL, value: "INFO"}
+            
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          
+          
+          # Probe timings below: same as k8s/dashboard-deployment.yaml.
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /ready, port: 5000}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      
+      nodeSelector:
+        kubernetes.io/arch: amd64
+
+---
+# Source: kubeheal/templates/inference.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeheal-inference
+  namespace: kubeheal
+  labels: {app: kubeheal-inference, version: v5.0.0}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: kubeheal-inference}
+  template:
+    metadata:
+      labels: {app: kubeheal-inference}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8000"
+    spec:
+      automountServiceAccountToken: false
+      
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: kubeheal-inference}
+      containers:
+        - name: kubeheal-inference-server
+          image: "kubeheal-registry:5000/kubeheal/inference-server:b20261113071011"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {containerPort: 8000, name: http}
+          env:
+            - {name: PORT, value: "8000"}
+            - {name: LOG_LEVEL, value: "INFO"}
+            
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          
+          
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          # Probe timings: chosen like the neural servers' (copied from k8s/*-deployment.yaml), not measured.
+          startupProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 5, failureThreshold: 40}
+          readinessProbe: {httpGet: {path: /readyz, port: 8000}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 15, failureThreshold: 3}
+      
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      nodeSelector:
+        kubernetes.io/arch: amd64
+
+---
+# Source: kubeheal/templates/minio.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: kubeheal
+  labels:
+    app: minio
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # one ReadWriteOnce volume
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      automountServiceAccountToken: false
+      
+      containers:
+        - name: minio
+          image: "docker.io/pgsty/silo:RELEASE.2026-11-09T00-00-00Z"
+          imagePullPolicy: IfNotPresent
+          args: ["server", "/data", "--console-address", ":9001"]
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-root
+                  key: root-user
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-minio-root
+                  key: root-password
+          ports:
+            - name: api
+              containerPort: 9000
+            - name: console
+              containerPort: 9001
+          readinessProbe:
+            httpGet: {path: /minio/health/ready, port: api}
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /minio/health/live, port: api}
+            periodSeconds: 10
+            timeoutSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: minio-data
+
+---
+# Source: kubeheal/templates/inference.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: kubeheal-inference
+  namespace: kubeheal
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: kubeheal-inference}
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    # Pods metric served by prometheus-adapter (rule: ConfigMap kubeheal-prometheus-adapter-rule).
+    - type: Pods
+      pods:
+        metric:
+          name: kubeheal_model_inflight_requests
+        target:
+          type: AverageValue
+          averageValue: "4"
+
+---
+# Source: kubeheal/templates/redis.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: kubeheal
+  labels:
+    app: redis
+spec:
+  serviceName: redis-master
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      automountServiceAccountToken: false
+      
+      containers:
+        - name: redis
+          image: "redis:7.2-alpine"
+          imagePullPolicy: IfNotPresent
+          # AOF on, password required. $(REDIS_PASSWORD) is expanded by Kubernetes.
+          command: ["redis-server"]
+          args: ["--appendonly", "yes", "--dir", "/data", "--requirepass", "$(REDIS_PASSWORD)"]
+          ports:
+            - name: redis
+              containerPort: 6379
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: kubeheal-redis
+                  key: password
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            exec: {command: ["redis-cli", "ping"]}
+            periodSeconds: 5
+            failureThreshold: 60       # chosen, not measured: AOF replay can be slow after a crash; the startup probe gates liveness
+          # Probe timings are chosen, not measured (no Redis manifest exists under k8s/).
+          readinessProbe:
+            exec: {command: ["redis-cli", "ping"]}
+            periodSeconds: 5
+          livenessProbe:
+            exec: {command: ["redis-cli", "ping"]}
+            periodSeconds: 15
+          
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      nodeSelector:
+        kubernetes.io/arch: amd64
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: "1Gi"
+
+---
+# Source: kubeheal/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kubeheal-dashboard
+  namespace: kubeheal
+spec:
+  ingressClassName: traefik
+  rules:
+    -
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kubeheal-dashboard
+                port:
+                  number: 5000
+
+

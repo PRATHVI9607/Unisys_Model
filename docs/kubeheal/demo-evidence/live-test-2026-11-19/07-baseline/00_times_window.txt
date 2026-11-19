@@ -1,0 +1,4 @@
+WINDOW OPEN request 2026-11-19T15:43:50Z
+mode now: enforce 2026-11-19T15:43:50Z
+dev promote done 2026-11-19T15:43:51Z
+verify 2026-11-19T15:46:23Z; mode test

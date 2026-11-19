@@ -1,0 +1,22 @@
+# deleted 2026-11-19T13:37:13Z
+DEL kubeheal:baseline-candidate-rejected:prod:f5-scripted-prod-2a87df12 -> 1
+DEL kubeheal:baseline:dev:f10-scripted-dev-0eb23c99 -> 1
+DEL kubeheal:baseline:dev:f10-scripted-dev-30de436b -> 1
+DEL kubeheal:baseline:dev:f10-scripted-dev-76471490 -> 1
+DEL kubeheal:baseline:dev:f10-scripted-dev-b3e95260 -> 1
+DEL kubeheal:baseline:dev:f5-scripted-dev-2a87df12 -> 1
+DEL kubeheal:baseline:prod:f10-scripted-prod-0eb23c99 -> 1
+DEL kubeheal:baseline:prod:f10-scripted-prod-30de436b -> 1
+DEL kubeheal:baseline:prod:f10-scripted-prod-76471490 -> 1
+DEL kubeheal:baseline:prod:f10-scripted-prod-b3e95260 -> 1
+DEL kubeheal:baseline:prod:f5-scripted-prod-2a87df12 -> 1
+DEL kubeheal:rollback:dev:f10-scripted-dev-0eb23c99 -> 1
+DEL kubeheal:rollback:dev:f10-scripted-dev-30de436b -> 1
+DEL kubeheal:rollback:dev:f5-scripted-dev-2a87df12 -> 1
+DEL kubeheal:rollback:prod:f10-scripted-prod-0eb23c99 -> 1
+DEL kubeheal:rollback:prod:f10-scripted-prod-30de436b -> 1
+kubeheal:exec:done:f10-bad-0eb23c99f638490e:patch:live
+kubeheal:exec:done:f10-bad-30de436bd53a4cee:patch:live
+kubeheal:exec:done:f10-good-30de436bd53a4cee:patch:live
+kubeheal:exec:done:f10-good-819663274dd24da8:patch:live
+kubeheal:exec:done:f10-good-0eb23c99f638490e:patch:live

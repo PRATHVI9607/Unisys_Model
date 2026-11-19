@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "case": "bad_namespace",
+      "frozen": "0",
+      "reason": "bad_namespace",
+      "request_id": "ecec346e42c648bbb05fea3158ce1ab3",
+      "response_hmac": "valid",
+      "status": "refused"
+    },
+    {
+      "case": "unknown_action",
+      "frozen": "0",
+      "reason": "bad_action: 'wipe'",
+      "request_id": "cb666c1c7f784c879a3dc8353802fd10",
+      "response_hmac": "valid",
+      "status": "refused"
+    },
+    {
+      "case": "missing_field",
+      "frozen": "0",
+      "reason": "bad_pod_uid",
+      "request_id": "7689e12e69ad46c8abfbd894ccb6b77d",
+      "response_hmac": "valid",
+      "status": "refused"
+    },
+    {
+      "case": "protected_label",
+      "frozen": "0",
+      "reason": "namespace_protected: the namespace carries kubeheal/protected or is unknown",
+      "request_id": "7ad6ec8842664411a10da0f37840c977",
+      "response_hmac": "valid",
+      "status": "refused"
+    }
+  ],
+  "cleanup": "run-owned Redis messages/results removed",
+  "mode": "test",
+  "node": "k3d-kubeheal-server-0",
+  "protected_label_restored": true,
+  "run_id": "81ccb4072e2942f786c206460db3a919",
+  "scripted": true,
+  "security_agent_log": [
+    "INFO:agents.security_agent.containment:containment freeze bad_namespace/victim-app-7cf49c8cf4-49b5t -> refused bad_namespace",
+    "INFO:agents.security_agent.containment:containment wipe dev/victim-app-7cf49c8cf4-49b5t -> refused bad_action: 'wipe'",
+    "INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> refused bad_pod_uid",
+    "INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> refused namespace_protected: the namespace carries kubeheal/protected or is unknown"
+  ],
+  "target": "dev/victim-app-7cf49c8cf4-49b5t"
+}

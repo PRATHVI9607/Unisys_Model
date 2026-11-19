@@ -1,0 +1,24 @@
+## 1 rollback record: 0 exists (0 = none)
+## 2 incident lock:   0 exists
+## 3 cool-off marker: exists=0 ttl=-2
+## 4 veto set:        type=string ttl=82937
+## 5 Fusion incident contexts for prod/victim-app with an open action_state:
+kubeheal:fusion:incident:inc-20261119-142945-02321c69 | state=human_pending | ttl=82730s | event=
+kubeheal:fusion:incident:inc-20261119-142843-6e92e42b | state= | ttl=82667s | event=
+kubeheal:fusion:incident:inc-20261119-143311-9f8ccad0 | state= | ttl=82934s | event=
+kubeheal:fusion:incident:inc-20261119-143047-28a7dec5 | state=human_pending | ttl=82788s | event=
+kubeheal:fusion:incident:inc-20261119-143230-46723e38 | state= | ttl=82889s | event=
+kubeheal:fusion:incident:inc-20261119-151729-3958c737 | state=human_pending | ttl=85587s | event=
+kubeheal:fusion:incident:inc-20261119-142823-c34f2b56 | state= | ttl=82641s | event=
+kubeheal:fusion:incident:inc-20261119-143209-4c2b35a2 | state=human_pending | ttl=82865s | event=
+kubeheal:fusion:incident:inc-20261119-143026-69290641 | state=human_pending | ttl=82762s | event=
+kubeheal:fusion:incident:inc-20261119-143107-35c9ebab | state=human_pending | ttl=82801s | event=
+kubeheal:fusion:incident:inc-20261119-142924-19817373 | state=human_pending | ttl=82698s | event=
+kubeheal:fusion:incident:inc-20261119-143005-ca984763 | state=human_pending | ttl=82738s | event=
+kubeheal:fusion:incident:inc-20261119-151640-b2058ebd | state=human_pending | ttl=85531s | event=
+kubeheal:fusion:incident:inc-20261119-143251-417de365 | state= | ttl=82901s | event=
+kubeheal:fusion:incident:inc-20261119-142903-ee9f7fe0 | state= | ttl=82673s | event=
+kubeheal:fusion:incident:inc-20261119-143128-e8473b6d | state=human_pending | ttl=82816s | event=
+kubeheal:fusion:incident:inc-20261119-142706-1421079d | state=human_pending | ttl=82552s | event=
+kubeheal:fusion:incident:inc-20261119-144835-5f636b68 | state=queued | ttl=83840s | event=
+kubeheal:fusion:incident:inc-20261119-143149-06a8c95c | state=human_pending | ttl=82833s | event=

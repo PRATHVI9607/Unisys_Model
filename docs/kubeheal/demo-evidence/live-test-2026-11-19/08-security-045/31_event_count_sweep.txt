@@ -1,0 +1,12 @@
+sweep: n open_r events on one file in a 60 s window, no entropy, zero /proc counters
+n=  0 label=suspicious  risk=0.4497 set=['suspicious']
+n=  1 label=suspicious  risk=0.4500 set=['suspicious']
+n=  2 label=suspicious  risk=0.4500 set=['suspicious']
+n=  3 label=suspicious  risk=0.3038 set=[]
+n=  5 label=benign      risk=0.1244 set=[]
+n=  8 label=benign      risk=0.1196 set=[]
+n= 10 label=benign      risk=0.1215 set=[]
+n= 15 label=benign      risk=0.1068 set=[]
+n= 20 label=benign      risk=0.0605 set=['benign']
+n= 30 label=benign      risk=0.0576 set=['benign']
+n= 60 label=benign      risk=0.0543 set=['benign']

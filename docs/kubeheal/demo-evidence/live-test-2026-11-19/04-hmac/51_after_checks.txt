@@ -1,0 +1,15 @@
+## dev victim-app before/after
+IDENTICAL
+## contain keys after (expect none):
+## req streams (agent-0 was 8 before; new entries are run-owned stream records, see note)
+k3d-kubeheal-server-0 len=0
+k3d-kubeheal-agent-0 len=8
+k3d-kubeheal-agent-1 len=0
+## security-agent log lines about the smoke (server-0 pod)
+INFO:agents.security_agent.containment:containment consumer started on kubeheal.contain.req:k3d-kubeheal-server-0
+INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> dry_run mode_test: nothing was written
+INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> refused invalid_hmac
+INFO:agents.security_agent.containment:containment freeze dev/victim-app-7cf49c8cf4-49b5t -> refused invalid_hmac
+## pending approvals / ledger writes since start
+14:52:54 snapshot-17a8cbba53574c07a620ca6718e927cb/000001-rolling_snapshot_dry_run.json
+## mode: test

@@ -1,0 +1,17 @@
+files scanned: 2 | roots present: ['/app', '/srv', '/home', '/tmp']
+top 8 by entropy (bits/byte, first 1 MiB):
+   4.70       4459 B  /app/app.py
+   4.52         65 B  /app/requirements.txt
+files with entropy >= 7.0: 0
+Defaulted container "victim-app" out of: victim-app, seed (init)
+files scanned: 24 | roots present: ['/app', '/data', '/srv', '/home', '/tmp']
+top 8 by entropy (bits/byte, first 1 MiB):
+   4.70       4459 B  /app/app.py
+   4.52         65 B  /app/requirements.txt
+   4.20       2400 B  /data/record_019.txt
+   4.20       2400 B  /data/record_018.txt
+   4.20       2400 B  /data/record_017.txt
+   4.20       2400 B  /data/record_016.txt
+   4.20       2400 B  /data/record_015.txt
+   4.20       2400 B  /data/record_014.txt
+files with entropy >= 7.0: 0

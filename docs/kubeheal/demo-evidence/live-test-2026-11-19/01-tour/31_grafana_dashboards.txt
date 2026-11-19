@@ -1,0 +1,2 @@
+1 dashboards
+kubeheal-overview | KubeHeal Overview | /d/kubeheal-overview/kubeheal-overview

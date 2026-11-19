@@ -1,0 +1,55 @@
+{
+    "incident_id": "inc-20261111-064007-dc7779a4",
+    "status": "none",
+    "target": {
+        "namespace": null,
+        "deployment": null,
+        "pod": null
+    },
+    "decision": null,
+    "scores": {
+        "health": null,
+        "security": null,
+        "correlation_score": null,
+        "compound": null
+    },
+    "attribution": {
+        "health": {
+            "available": false,
+            "fields": [],
+            "top_metric": null
+        },
+        "security": {
+            "available": false,
+            "syscalls": [],
+            "early_signals": null,
+            "entropy_spike": null
+        }
+    },
+    "causal_chain": {
+        "steps": [],
+        "t0": {
+            "available": false,
+            "t0_ms": null,
+            "source": null
+        }
+    },
+    "dry_run_approvals": [],
+    "timeline": [
+        {
+            "sequence": 1,
+            "step": "fusion_escalation",
+            "timestamp": "2026-11-11T06:40:07.082669+00:00",
+            "payload": {
+                "deployment": "victim-app",
+                "namespace": "dev",
+                "reason": "health_model_unavailable: the Health Agent saw drift but the Health Model did not answer, so nothing was scored and no automatic action is possible; human review required",
+                "required": "human"
+            }
+        }
+    ],
+    "snapshot_freeze": {
+        "available": true,
+        "held": []
+    }
+}

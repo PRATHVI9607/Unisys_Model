@@ -1,0 +1,48 @@
+# post-upgrade preflight 2026-11-19T13:38:50Z, context k3d-kubeheal
+## git
+HEAD 11e4683f756788cc4cc3cb580e9fbc8e64068367 branch demo
+## helm
+kubeheal	kubeheal	18	2026-11-19 19:07:32.8006933 +0530 IST	deployed	kubeheal-0.1.0	v4
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+16      	Fri Nov 13 13:47:35 2026	superseded	kubeheal-0.1.0	v4         	Upgrade complete
+17      	Fri Nov 13 13:49:02 2026	superseded	kubeheal-0.1.0	v4         	Upgrade complete
+18      	Thu Nov 19 19:07:32 2026	deployed  	kubeheal-0.1.0	v4         	Upgrade complete
+## image tag and revision annotation per workload (image-to-commit, read back)
+executor-6f799bdf85-qz4ww            executor:b20261119190643                     revision=11e4683f7567
+fusion-agent-7c8898cb55-2qfsf        fusion-agent:b20261119190643                 revision=11e4683f7567
+fusion-agent-7c8898cb55-jzlcf        fusion-agent:b20261119190643                 revision=11e4683f7567
+health-agent-5ff87bd94f-qkcgt        health-agent:b20261119190643                 revision=11e4683f7567
+kubeheal-dashboard-848cf8c654-tkbbq  dashboard:b20261119190643                    revision=11e4683f7567
+kubeheal-inference-6cff96cc5c-c4hvl  inference-server:b20261119190643             revision=11e4683f7567
+kubeheal-inference-6cff96cc5c-kvph6  inference-server:b20261119190643             revision=11e4683f7567
+minio-c7999f4cb-57k88                silo:RELEASE.2026-11-09T00-00-00Z            revision=-
+redis-0                              redis:7.2-alpine                             revision=-
+security-agent-f67qr                 security-agent:b20261119190643               revision=11e4683f7567
+security-agent-g7887                 security-agent:b20261119190643               revision=11e4683f7567
+security-agent-k2dl6                 security-agent:b20261119190643               revision=11e4683f7567
+## pods not Running/Ready (all namespaces)
+## restarts in kubeheal
+total restarts: 3
+## mode
+configmap: test
+api: test readable True dry_run True
+## inference readyz
+pod/kubeheal-inference-6cff96cc5c-c4hvl 200
+pod/kubeheal-inference-6cff96cc5c-kvph6 200
+## hmac secret
+kubeheal-containment-hmac   Opaque   1     7d
+## pvc
+kubeheal data-redis-0 Bound
+kubeheal minio-data Bound
+prod victim-data Bound
+## consumer groups
+kubeheal.health.events: name fusion pending 0 entries-read 58 lag 0
+kubeheal.security.events: name fusion pending 0 entries-read 16 lag 0
+kubeheal.actions: name fusion pending 0 entries-read 105 lag 0
+kubeheal.exec: name executor pending 0 entries-read 30 lag 0
+## breaker (contain, staging): 0 of 3 per hour; cbw keys: 0
+## snapfreeze keys: 0
+No resources found
+## scratch deployments: 0
+## pending approvals: {"pending":[],"count":0}
+## forwards: dashboard 200 grafana 200

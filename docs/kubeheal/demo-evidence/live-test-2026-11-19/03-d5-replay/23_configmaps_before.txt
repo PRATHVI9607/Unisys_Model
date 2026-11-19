@@ -1,0 +1,5 @@
+kube-root-ca.crt
+kubeheal-minio-ledger-policy
+kubeheal-mode
+kubeheal-prometheus-adapter-rule
+kubeheal-prometheus-scrape-snippet

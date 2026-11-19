@@ -1,0 +1,6 @@
+## dev victim-app before/after (whole step incl. owner approve)
+IDENTICAL
+## prod victim-app before/after (M2 attempts)
+IDENTICAL
+## write-type ledger steps in this step's incidents (patched, intent_, rolled_back, quarantine): 0
+## mode: test

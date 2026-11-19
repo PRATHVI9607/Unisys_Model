@@ -1,0 +1,10 @@
+Decision rate                      series=0  sum by (decision) (rate(kubeheal_decisions_total[5m]))
+Action rate by outcome             series=0  sum by (action, outcome) (rate(kubeheal_actions_total[5m]))
+Model latency p95                  series=1  histogram_quantile(0.95, sum by (le, model) (rate(kubeheal_model_latency_seconds_bucket[5m
+Queue depth and stream lag         series=0  kubeheal_queue_depth
+Queue depth and stream lag         series=0  kubeheal_stream_lag
+Available KubeHeal replicas        series=6  kube_deployment_status_replicas_available{namespace="kubeheal"}
+Dry-run actions and escalations    series=0  sum by (action) (rate(kubeheal_dry_run_actions_total[5m]))
+Dry-run actions and escalations    series=0  sum by (reason) (rate(kubeheal_escalations_total[5m]))
+Model requests in flight           series=10  kubeheal_model_inflight_requests
+up{namespace=kubeheal}: {'kubeheal-inference-6cff96cc5': '1', 'executor-6f799bdf85-qz4ww': '1', 'fusion-agent-7c8898cb55-jzlc': '1', 'security-agent-g7887': '1', 'kubeheal-dashboard-848cf8c65': '1', 'security-agent-f67qr': '1', 'health-agent-5ff87bd94f-qkcg': '1', 'fusion-agent-7c8898cb55-2qfs': '1', 'security-agent-k2dl6': '1'}
