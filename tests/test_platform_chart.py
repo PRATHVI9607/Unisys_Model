@@ -1005,3 +1005,33 @@ def test_the_plain_security_agent_manifest_passes_the_downward_api_pod_identity(
     env = {e["name"]: e for c in ds["spec"]["template"]["spec"]["containers"] for e in c.get("env", [])}
     assert env["POD_UID"]["valueFrom"]["fieldRef"]["fieldPath"] == "metadata.uid"
     assert env["POD_NAME"]["valueFrom"]["fieldRef"]["fieldPath"] == "metadata.name"
+
+
+REV = "0123456789abcdef0123456789abcdef01234567"
+POD_WORKLOADS = ("Deployment", "DaemonSet", "StatefulSet")
+
+
+def _pod_annotations(docs, only_kubeheal_images=True):
+    for d in docs:
+        if d["kind"] not in POD_WORKLOADS:
+            continue
+        tpl = d["spec"]["template"]
+        images = [c["image"] for c in tpl["spec"]["containers"]]
+        if only_kubeheal_images and not any("kubeheal/" in i or i.startswith("kubeheal") for i in images):
+            continue
+        yield d["metadata"]["name"], tpl["metadata"].get("annotations") or {}
+
+
+def test_global_revision_is_a_pod_annotation_on_every_kubeheal_workload(fixture_file):
+    docs = render("k3d-demo", fixture_file, LEGACY, f"global.revision={REV}")
+    seen = dict(_pod_annotations(docs))
+    assert seen, "no KubeHeal workloads rendered"
+    for name, ann in seen.items():
+        assert ann.get("kubeheal.io/revision") == REV, name
+        assert ann["prometheus.io/scrape"] == "true", name        # the scrape annotations are unchanged
+
+
+def test_no_revision_annotation_when_the_value_is_empty(fixture_file):
+    docs = render("k3d-demo", fixture_file, LEGACY)
+    for name, ann in _pod_annotations(docs):
+        assert "kubeheal.io/revision" not in ann, name

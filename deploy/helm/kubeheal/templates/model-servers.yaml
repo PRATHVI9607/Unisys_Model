@@ -28,7 +28,7 @@ spec:
     metadata:
       labels: {app: {{ $s.name }}}
       annotations:
-        {{- include "kubeheal.scrapeAnnotations" (dict "port" $s.port) | nindent 8 }}
+        {{- include "kubeheal.scrapeAnnotations" (dict "port" $s.port "revision" $.Values.global.revision) | nindent 8 }}
     spec:
       serviceAccountName: {{ $s.serviceAccount }}
       {{- include "kubeheal.pullSecrets" $ | nindent 6 }}

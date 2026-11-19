@@ -92,11 +92,16 @@ so no agent code changes: Kubernetes expands $(REDIS_PASSWORD) because it is dec
 {{- end }}
 {{- end -}}
 
-{{/* Prometheus scrape annotations. Arg: dict "port" <int>. */}}
+{{/* Pod template annotations: Prometheus scrape plus, when set, the git commit the images were built from
+     (kubeheal.io/revision, from global.revision, written by demo/k3d/images.ps1).
+     Arg: dict "port" <int> "revision" <string, optional>. */}}
 {{- define "kubeheal.scrapeAnnotations" -}}
 prometheus.io/scrape: "true"
 prometheus.io/path: /metrics
 prometheus.io/port: {{ .port | quote }}
+{{- with .revision }}
+kubeheal.io/revision: {{ . | quote }}
+{{- end }}
 {{- end -}}
 
 {{/*

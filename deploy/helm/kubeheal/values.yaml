@@ -14,6 +14,8 @@ global:
   # Prefix for every KubeHeal and third-party image, e.g. "registry.example.com/". Empty = as named.
   imageRegistry: ""
   imageTag: v4              # tag used by scripts/install.sh and k8s/*.yaml
+  # Git commit the images were built from. demo/k3d/images.ps1 writes it; empty = no annotation.
+  revision: ""
   imagePullPolicy: IfNotPresent
   imagePullSecrets: []
   nodeSelector:

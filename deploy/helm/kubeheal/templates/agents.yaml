@@ -29,7 +29,7 @@ spec:
     metadata:
       labels: {app: health-agent}
       annotations:
-        {{- include "kubeheal.scrapeAnnotations" (dict "port" $ha.port) | nindent 8 }}
+        {{- include "kubeheal.scrapeAnnotations" (dict "port" $ha.port "revision" $.Values.global.revision) | nindent 8 }}
     spec:
       serviceAccountName: health-agent
       {{- include "kubeheal.pullSecrets" . | nindent 6 }}
@@ -85,7 +85,7 @@ spec:
     metadata:
       labels: {app: security-agent}
       annotations:
-        {{- include "kubeheal.scrapeAnnotations" (dict "port" $sa.metricsPort) | nindent 8 }}
+        {{- include "kubeheal.scrapeAnnotations" (dict "port" $sa.metricsPort "revision" $.Values.global.revision) | nindent 8 }}
     spec:
       serviceAccountName: security-agent
       hostPID: true          # read /proc/<pid> of every pod; the agent never writes to Kubernetes or kills a process
@@ -204,7 +204,7 @@ spec:
     metadata:
       labels: {app: fusion-agent}
       annotations:
-        {{- include "kubeheal.scrapeAnnotations" (dict "port" $fu.port) | nindent 8 }}
+        {{- include "kubeheal.scrapeAnnotations" (dict "port" $fu.port "revision" $.Values.global.revision) | nindent 8 }}
     spec:
       serviceAccountName: fusion-agent
       {{- include "kubeheal.pullSecrets" . | nindent 6 }}
@@ -249,7 +249,7 @@ spec:
     metadata:
       labels: {app: executor}
       annotations:
-        {{- include "kubeheal.scrapeAnnotations" (dict "port" $ex.metricsPort) | nindent 8 }}
+        {{- include "kubeheal.scrapeAnnotations" (dict "port" $ex.metricsPort "revision" $.Values.global.revision) | nindent 8 }}
     spec:
       serviceAccountName: executor
       {{- include "kubeheal.pullSecrets" . | nindent 6 }}
@@ -322,7 +322,7 @@ spec:
     metadata:
       labels: {app: kubeheal-dashboard}
       annotations:
-        {{- include "kubeheal.scrapeAnnotations" (dict "port" $d.port) | nindent 8 }}
+        {{- include "kubeheal.scrapeAnnotations" (dict "port" $d.port "revision" $.Values.global.revision) | nindent 8 }}
     spec:
       serviceAccountName: dashboard
       {{- include "kubeheal.pullSecrets" . | nindent 6 }}
