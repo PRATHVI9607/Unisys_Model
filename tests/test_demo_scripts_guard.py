@@ -273,6 +273,17 @@ def test_preflight_healthy_fake_cluster_is_ready_and_never_prints_the_token(shim
 
 
 @needs_pwsh
+def test_preflight_derives_k3d_counts_from_nodes_when_counts_are_absent(shims, fake_http):
+    _, url = fake_http
+    scenario = _healthy()
+    scenario["k3d"] = [{"name": "kubeheal", "nodes": [{"role": "server", "State": {"Running": True}},
+                                                      {"role": "agent", "State": {"Running": True}}]}]
+    result = _preflight(shims, url, scenario)
+    assert result.returncode == 0, result.stdout
+    assert "running, servers 1/1, agents 1/1" in result.stdout
+
+
+@needs_pwsh
 def test_preflight_pending_approvals_are_a_warning_not_a_failure(shims, fake_http):
     handler, url = fake_http
     handler.approvals = {"pending": [{"incident_id": "inc-9"}, {"incident_id": "inc-10"}], "count": 2}
@@ -307,6 +318,20 @@ def _break_pod(s):
     s["kube"]["|pods"] = s["kube"]["|pods"] + [_pod("dev", "broken-1", ready=False)]
 
 
+def _break_wrongtype(s):
+    s["zcard"]["kubeheal:cbw:contain:prod"] = "WRONGTYPE Operation against a key holding the wrong kind of value"
+
+
+def _break_k3d_nodes(s):
+    s["k3d"] = [{"name": "kubeheal", "nodes": [{"role": "server", "State": {"Running": True}},
+                                               {"role": "agent", "State": {"Running": True}},
+                                               {"role": "agent", "State": {"Running": False}}]}]
+
+
+def _break_k3d_unknown(s):
+    s["k3d"] = [{"name": "kubeheal"}]
+
+
 def _break_helm(s):
     s["helm"][0]["status"] = "failed"
 
@@ -319,6 +344,9 @@ def _break_helm(s):
     (_break_patch_breaker, "patch/dev:victim-app: 10 of 10 per hour, limit reached"),
     (_break_mode, "mode = 'enforce', expected test"),
     (_break_pod, "dev/broken-1 (Running, ready 0/1)"),
+    (_break_wrongtype, "contain/prod: cannot read (WRONGTYPE"),
+    (_break_k3d_nodes, "not fully running: servers 1/1, agents 1/2"),
+    (_break_k3d_unknown, "unrecognised k3d JSON"),
     (_break_helm, "status failed, revision 18, expected deployed"),
 ])
 def test_preflight_names_the_exact_problem(breaker, expected, shims, fake_http):
@@ -448,7 +476,7 @@ def test_scripts_exist_target_the_demo_cluster_and_avoid_dangerous_strings(scrip
     assert CTX in text
     for banned in ("--all-namespaces delete", "kubectl delete -A", "FLUSH", "ALLOW_PUSH", "git push"):
         assert banned not in text, banned
-    assert "—" not in text, "em dash"
+    assert chr(0x2014) not in text, "em dash"
     assert "hybrid-demo" not in text
 
 

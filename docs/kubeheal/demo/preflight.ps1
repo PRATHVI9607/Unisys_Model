@@ -128,8 +128,20 @@ $r = Invoke-Native -Exe 'k3d' -CmdArgs @('cluster', 'list', '-o', 'json')
 $cluster = $null
 $list = ConvertFrom-JsonSafe $r.Text
 if ($r.Code -eq 0 -and $null -ne $list) { $cluster = @($list) | Where-Object { $_.name -eq 'kubeheal' } | Select-Object -First 1 }
+if ($cluster -and $null -eq $cluster.serversCount -and $cluster.nodes) {
+    # Older k3d output has no counts: derive them from the node list.
+    $srv = @($cluster.nodes | Where-Object { $_.role -eq 'server' })
+    $agt = @($cluster.nodes | Where-Object { $_.role -eq 'agent' })
+    $cluster | Add-Member -NotePropertyName serversCount -NotePropertyValue $srv.Count -Force
+    $cluster | Add-Member -NotePropertyName serversRunning -NotePropertyValue @($srv | Where-Object { $_.State.Running }).Count -Force
+    $cluster | Add-Member -NotePropertyName agentsCount -NotePropertyValue $agt.Count -Force
+    $cluster | Add-Member -NotePropertyName agentsRunning -NotePropertyValue @($agt | Where-Object { $_.State.Running }).Count -Force
+}
 if (-not $cluster) {
     Add-Check '02 k3d cluster kubeheal' 'FAIL' 'cluster kubeheal not found' 'check `k3d cluster list`; the demo cluster must be named kubeheal'
+}
+elseif ($null -eq $cluster.serversCount -and -not $cluster.nodes) {
+    Add-Check '02 k3d cluster kubeheal' 'FAIL' 'unrecognised k3d JSON: neither serversCount nor nodes present' 'compare with `k3d cluster list -o json` and update this check'
 }
 elseif ([int]$cluster.serversRunning -lt 1 -or [int]$cluster.serversRunning -ne [int]$cluster.serversCount -or [int]$cluster.agentsRunning -ne [int]$cluster.agentsCount) {
     Add-Check '02 k3d cluster kubeheal' 'FAIL' ("not fully running: servers {0}/{1}, agents {2}/{3}" -f $cluster.serversRunning, $cluster.serversCount, $cluster.agentsRunning, $cluster.agentsCount) 'start the stopped nodes with `k3d cluster start kubeheal`'
@@ -209,7 +221,7 @@ $parts = @()
 foreach ($ns in $Namespaces) {
     $r = Invoke-Redis @('ZCARD', "kubeheal:cbw:contain:$ns")
     $n = 0
-    if ($r.Code -eq 0 -and $r.Text -match '^\d+$') { $n = [int]$r.Text } elseif ($r.Code -ne 0) { $problems += ("contain/{0}: cannot read ({1})" -f $ns, (Compress-Text $r.Text)) }
+    if ($r.Code -eq 0 -and $r.Text -match '^\d+$') { $n = [int]$r.Text } else { $problems += ("contain/{0}: cannot read ({1})" -f $ns, (Compress-Text $r.Text)) }
     $parts += ('contain/{0} {1} of {2}' -f $ns, $n, $ContainLimit)
     if ($n -ge $ContainLimit) { $problems += ('contain/{0}: {1} of {2} per hour, limit reached' -f $ns, $n, $ContainLimit) }
 }
@@ -218,7 +230,7 @@ $patchKeys = @(Get-Lines $r.Text | Where-Object { $_ -like 'kubeheal:cbw:patch:*
 foreach ($k in $patchKeys) {
     $z = Invoke-Redis @('ZCARD', $k)
     $n = 0
-    if ($z.Code -eq 0 -and $z.Text -match '^\d+$') { $n = [int]$z.Text }
+    if ($z.Code -eq 0 -and $z.Text -match '^\d+$') { $n = [int]$z.Text } else { $problems += ("patch/{0}: cannot read ({1})" -f $k.Substring('kubeheal:cbw:patch:'.Length), (Compress-Text $z.Text)) }
     $short = $k.Substring('kubeheal:cbw:patch:'.Length)
     $parts += ('patch/{0} {1} of {2}' -f $short, $n, $PatchLimit)
     if ($n -ge $PatchLimit) { $problems += ('patch/{0}: {1} of {2} per hour, limit reached' -f $short, $n, $PatchLimit) }
