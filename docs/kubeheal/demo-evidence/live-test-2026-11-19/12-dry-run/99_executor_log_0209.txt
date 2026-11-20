@@ -1,0 +1,6 @@
+WARNING:agents.common.killswitch:KILL SWITCH mode enforce -> test (configmap)
+WARNING:__main__:executor mode enforce -> test (configmap)
+WARNING:agents.common.killswitch:KILL SWITCH mode test -> enforce (configmap)
+WARNING:__main__:executor mode test -> enforce (configmap)
+WARNING:agents.common.killswitch:KILL SWITCH mode enforce -> test (configmap)
+WARNING:__main__:executor mode enforce -> test (configmap)

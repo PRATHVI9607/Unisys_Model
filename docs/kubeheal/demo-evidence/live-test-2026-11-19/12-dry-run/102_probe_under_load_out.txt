@@ -1,0 +1,27 @@
+probe start 02:22:43
+02:22:48 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 479.73416247395323 took 0.01
+02:23:19 ('dev', 'victim-app') throttle None p99 245.14473684210535 took 0.01
+02:23:20 ('dev', 'victim-app') throttle None p99 245.14473684210535 took 0.01
+02:23:21 ('dev', 'victim-app') throttle None p99 245.14473684210535 took 0.01
+02:23:22 ('dev', 'victim-app') throttle None p99 245.14473684210535 took 0.01
+02:23:23 ('dev', 'victim-app') throttle None p99 242.16666666666669 took 0.02
+02:23:24 ('dev', 'victim-app') throttle None p99 242.16666666666669 took 0.01
+02:23:32 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 468.36873428965714 took 0.01
+02:23:33 ('prod', 'victim-app') throttle None p99 390.5000000000011 took 0.01
+02:23:33 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 469.9157020894492 took 0.01
+02:24:05 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 482.42833364861013 took 0.01
+02:24:06 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 482.7510931933898 took 0.01
+02:24:07 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 482.7611448527539 took 0.01
+02:24:08 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 482.47536776640123 took 0.01
+02:24:09 ('dev', 'f10-scripted-dev-7dcb717d') throttle None p99 482.46236586595626 took 0.01
+02:24:21 ('prod', 'victim-app') throttle None p99 405.45454545454487 took 0.01
+02:24:22 ('prod', 'victim-app') throttle None p99 405.45454545454487 took 0.01
+02:24:23 ('prod', 'victim-app') throttle None p99 405.45454545454487 took 0.01
+02:24:24 ('prod', 'victim-app') throttle None p99 405.45454545454487 took 0.01
+02:24:44 ('dev', 'victim-app') throttle None p99 244.90909090909096 took 0.01
+02:25:03 ('dev', 'victim-app') throttle None p99 243.12068965517247 took 0.01
+02:25:04 ('dev', 'victim-app') throttle None p99 248.23529411764704 took 0.01
+02:25:05 ('dev', 'victim-app') throttle None p99 248.23529411764704 took 0.01
+TALLY ('prod', 'victim-app') calls 150 throttle None 5 p99 None 0
+TALLY ('dev', 'victim-app') calls 150 throttle None 10 p99 None 0
+TALLY ('dev', 'f10-scripted-dev-7dcb717d') calls 150 throttle None 8 p99 None 0

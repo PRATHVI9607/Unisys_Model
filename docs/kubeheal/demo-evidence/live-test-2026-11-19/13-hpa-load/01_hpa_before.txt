@@ -1,0 +1,2 @@
+NAME                 REFERENCE                       TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+kubeheal-inference   Deployment/kubeheal-inference   0/4       2         8         2          7d23h

@@ -1,0 +1,17 @@
+sending traffic to dev/victim-app for 150s
+cpu_throttle_percent         series= 2 returned=yes sample=44.655581947743464
+cpu_usage_millicores         series= 1 returned=yes sample=508.4117026402032
+memory_rss_bytes             series= 1 returned=yes sample=73416704.0
+memory_working_set_bytes     series= 1 returned=yes sample=93630464.0
+memory_limit_bytes           series= 1 returned=yes sample=268435456.0
+cpu_limit_millicores         series= 1 returned=yes sample=500.0
+http_request_rate            series= 1 returned=yes sample=15.282022784106694
+http_error_rate              series= 1 returned=yes sample=4.961695709125551
+http_p50_latency_ms          series= 6 returned=yes sample=187.8378378378378
+http_p99_latency_ms          series= 6 returned=yes sample=482.375
+http_p999_latency_ms         series= 6 returned=yes sample=498.2374999999999
+pod_restarts_total           series= 1 returned=yes sample=1.0
+network_receive_bytes        series= 1 returned=yes sample=9167.315828352695
+network_transmit_bytes       series= 1 returned=yes sample=7762.809750856221
+disk_io_bytes                series= 1 returned=yes sample=0.0
+15/15 queries returned data (2026-11-20 07:58)

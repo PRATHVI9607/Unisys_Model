@@ -1,0 +1,9 @@
+== part 7 heal (before at 02:09:47, patch 02:09:47, windows 02:10:22, 02:10:53, 02:11:23): prod/victim-app, range [30s], (2, 8, 30) to (2, 11, 40)
+  throttle: 39 of 39 steps have a value; gaps: none
+  p99: 39 of 39 steps have a value; gaps: none
+== F10 dev scratch (run 02:13:53 to 02:15:42): dev/f10-scripted-dev-7dcb717d, range [30s], (2, 13, 40) to (2, 15, 50)
+  throttle: 27 of 27 steps have a value; gaps: none
+  p99: 27 of 27 steps have a value; gaps: none
+== F10 prod scratch (same run): prod/f10-scripted-prod-7dcb717d, range [30s], (2, 13, 40) to (2, 15, 50)
+  throttle: 27 of 27 steps have a value; gaps: none
+  p99: 27 of 27 steps have a value; gaps: none
