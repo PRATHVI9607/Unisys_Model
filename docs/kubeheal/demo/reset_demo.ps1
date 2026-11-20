@@ -11,8 +11,12 @@
       that carry the label kubeheal.io/scripted (any value) OR whose name starts with f3-,
       f5-scripted-, f7-scripted- or f10-scripted-;
     - run-owned Redis keys of those scratch workloads: kubeheal:baseline:<ns>:<name>,
-      kubeheal:rollback:<ns>:<name>, kubeheal:snapfreeze:<ns>:<name or pvc>,
-      kubeheal:security:score:<ns>:<name>.
+      kubeheal:rollback:<ns>:<name>, kubeheal:security:score:<ns>:<name>.
+
+  Snapshot freezes: this script NEVER deletes a kubeheal:snapfreeze key. If any freeze key is held in dev,
+  prod or staging, the plan prints BLOCKED lines, a dry run says -Apply would stop, and -Apply changes
+  nothing and exits with code 3. Release each freeze on its incident page in the dashboard (it writes the
+  ledger entry first), then run the script again.
 
   Never touched (printed as SKIP (safety record) when found): anything named victim-app, the PVC
   victim-data and every VolumeSnapshot whose source PVC is victim-data, baselines of victim-app,
@@ -57,7 +61,9 @@ $Kinds = @(
     @{ Resource = 'volumesnapshots.snapshot.storage.k8s.io'; Delete = 'volumesnapshots.snapshot.storage.k8s.io'; Noun = 'VolumeSnapshot' },
     @{ Resource = 'persistentvolumeclaims';   Delete = 'pvc';             Noun = 'PVC' }
 )
-$RedisPrefixes = @('kubeheal:baseline', 'kubeheal:rollback', 'kubeheal:snapfreeze', 'kubeheal:security:score')
+# snapfreeze keys are deliberately NOT in this list: this script never deletes a snapfreeze key. A held
+# freeze must be released through the dashboard release path (ledger entry first); see the freeze guard below.
+$RedisPrefixes = @('kubeheal:baseline', 'kubeheal:rollback', 'kubeheal:security:score')
 $RedisProtectedPatterns = @('kubeheal:baseline-veto:*', 'kubeheal:fusion:incident:*', 'kubeheal:incident-lock:*', 'kubeheal:cbw:*')
 
 function Invoke-Kube {
@@ -170,6 +176,17 @@ foreach ($ns in $Namespaces) {
     }
 }
 
+# Freeze guard: any held snapshot freeze blocks the whole reset. The script never deletes a snapfreeze key.
+$HeldFreezes = New-Object System.Collections.Generic.List[string]
+foreach ($ns in $Namespaces) {
+    foreach ($key in (Get-RedisKeys "kubeheal:snapfreeze:${ns}:*")) {
+        if (-not $key.StartsWith("kubeheal:snapfreeze:${ns}:")) { continue }
+        $v = Invoke-Redis @('GET', $key)
+        $holder = if ($v.Code -eq 0 -and $v.Text) { $v.Text } else { 'unknown' }
+        $HeldFreezes.Add(("{0} (held by incident {1})" -f $key, $holder))
+    }
+}
+
 # Safety records that are never touched
 foreach ($pattern in $RedisProtectedPatterns) {
     $n = @(Get-RedisKeys $pattern).Count
@@ -202,11 +219,21 @@ Write-Host ''
 if ($Plan.Count -eq 0) { Write-Host 'PLAN: nothing to do (no scratch objects, no scratch keys, mode is test)' }
 foreach ($p in $Plan) { Write-Host $p.Text }
 foreach ($n in $Notes) { Write-Host $n }
+foreach ($f in $HeldFreezes) { Write-Host ('BLOCKED: snapshot freeze held: {0}' -f $f) }
+if ($HeldFreezes.Count -gt 0) {
+    Write-Host 'BLOCKED: release each held freeze on its incident page in the dashboard (Release snapshot freeze, reason of at least 10 characters, needs an enforce window and a ledger entry), then run this script again. It never deletes a snapfreeze key itself.'
+}
 Write-Host ''
 
 if (-not $Apply) {
+    if ($HeldFreezes.Count -gt 0) { Write-Host ('DRY RUN: {0} planned action(s), nothing was changed. -Apply would STOP because {1} snapshot freeze(s) are held.' -f $Plan.Count, $HeldFreezes.Count); exit 0 }
     Write-Host ('DRY RUN: {0} planned action(s), nothing was changed. Re-run with -Apply to execute them.' -f $Plan.Count)
     exit 0
+}
+
+if ($HeldFreezes.Count -gt 0) {
+    Write-Host ('APPLY REFUSED: {0} snapshot freeze(s) are held; nothing was changed.' -f $HeldFreezes.Count)
+    exit 3
 }
 
 # Apply
@@ -232,7 +259,7 @@ foreach ($p in $Plan) {
         }
         'redis' {
             $segs = @($p.Key.Split(':'))
-            if ($p.Key -cnotmatch '^kubeheal:(baseline|rollback|snapfreeze|security:score):(dev|prod|staging):[^*?\[\]\s]+$' -or @($segs | Where-Object { Test-Protected $_ }).Count -gt 0) { $detail = 'refused by safety guard'; break }
+            if ($p.Key -cnotmatch '^kubeheal:(baseline|rollback|security:score):(dev|prod|staging):[^*?\[\]\s]+$' -or @($segs | Where-Object { Test-Protected $_ }).Count -gt 0) { $detail = 'refused by safety guard'; break }
             $e = Invoke-Redis @('DEL', $p.Key)
             $ok = ($e.Code -eq 0); $detail = $e.Text
         }

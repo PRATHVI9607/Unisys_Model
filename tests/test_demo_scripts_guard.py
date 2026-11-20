@@ -59,6 +59,8 @@ if tool == "kubectl":
             print(scn.get("zcard", {}).get(rest[-1], 0))
         elif "XLEN" in up:
             print(3)
+        elif "GET" in up:
+            print(scn.get("redis_get", {}).get(rest[-1], ""))
         elif "DEL" in up:
             print(1)
     elif "get" in args and "jsonpath={.data.mode}" in args:
@@ -390,7 +392,6 @@ SCENARIO = {
         "kubeheal:baseline:dev:*": ["kubeheal:baseline:dev:f10-scripted-dev-abc", "kubeheal:baseline:dev:custom-scratch",
                                     "kubeheal:baseline:dev:unrelated"],
         "kubeheal:baseline:prod:*": ["kubeheal:baseline:prod:victim-app"],
-        "kubeheal:snapfreeze:prod:*": ["kubeheal:snapfreeze:prod:f3-scratch-d-data", "kubeheal:snapfreeze:prod:victim-data"],
         "kubeheal:security:score:staging:*": ["kubeheal:security:score:staging:f7-scripted-s1x"],
         "kubeheal:baseline-veto:*": ["kubeheal:baseline-veto:prod:victim-app"],
         "kubeheal:fusion:incident:*": ["kubeheal:fusion:incident:inc-1"],
@@ -405,7 +406,7 @@ EXPECTED_DELETES = {
 }
 EXPECTED_KEY_DELETES = {
     "kubeheal:baseline:dev:f10-scripted-dev-abc", "kubeheal:baseline:dev:custom-scratch",
-    "kubeheal:snapfreeze:prod:f3-scratch-d-data", "kubeheal:security:score:staging:f7-scripted-s1x",
+    "kubeheal:security:score:staging:f7-scripted-s1x",
 }
 
 
@@ -466,6 +467,46 @@ def test_reset_apply_deletes_exactly_the_planned_names_and_nothing_protected(shi
     for forbidden in ("victim", "keepme", "default-deny", "unrelated", "cbw", "veto", "fusion:incident", "incident-lock", "secret"):
         assert forbidden not in mutating_text, forbidden
     assert not any("-l" in t or "--selector" in t or "--all" in t or "-A" in t for _, t in calls if "delete" in t)
+
+
+FREEZE_SCENARIO = {**SCENARIO, "redis_scan": {**SCENARIO["redis_scan"],
+                   "kubeheal:snapfreeze:staging:*": ["kubeheal:snapfreeze:staging:f3-live-0a-data"]},
+                   "redis_get": {"kubeheal:snapfreeze:staging:f3-live-0a-data": "inc-held-1"}}
+
+
+@needs_pwsh
+def test_reset_dry_run_reports_a_held_freeze_as_blocked_and_never_plans_its_deletion(shims):
+    result = _run(RESET, shims, "-DashboardUrl", DEAD_URL, scenario=FREEZE_SCENARIO)
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout
+    assert "BLOCKED: snapshot freeze held: kubeheal:snapfreeze:staging:f3-live-0a-data (held by incident inc-held-1)" in out
+    assert "-Apply would STOP" in out
+    assert not any(line.startswith("PLAN:") and "snapfreeze" in line for line in out.splitlines())
+    assert _mutating_tokens(_log_calls(shims["log"])) == []
+
+
+@needs_pwsh
+def test_reset_apply_stops_without_any_change_while_a_freeze_is_held(shims):
+    result = _run(RESET, shims, "-Apply", "-DashboardUrl", DEAD_URL, scenario=FREEZE_SCENARIO)
+    assert result.returncode == 3, result.stdout + result.stderr
+    assert "APPLY REFUSED" in result.stdout
+    calls = _log_calls(shims["log"])
+    _assert_context_everywhere(calls)
+    assert _mutating_tokens(calls) == []                      # no delete, no patch, no DEL at all
+    assert not any("snapfreeze" in " ".join(t) and ("DEL" in t or "delete" in t) for _, t in calls)
+
+
+@needs_pwsh
+def test_reset_apply_never_deletes_a_snapfreeze_key_even_when_none_is_held(shims):
+    result = _run(RESET, shims, "-Apply", "-DashboardUrl", DEAD_URL, scenario=SCENARIO)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not any("snapfreeze" in " ".join(t) and "DEL" in t for _, t in _log_calls(shims["log"]))
+
+
+def test_reset_source_has_no_snapfreeze_deletion_path():
+    text = RESET.read_text(encoding="utf-8")
+    assert "kubeheal:snapfreeze'" not in text                 # not in the deletable prefix list
+    assert "|snapfreeze|" not in text                         # not in the apply-time key allow-list
 
 
 # ------------------------------------------------------------------ static checks
