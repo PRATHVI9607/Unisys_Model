@@ -1,0 +1,49 @@
+[08:05:12] demo.ps1 part 3, context k3d-kubeheal
+[08:05:12] Kill switch reads test (dry run): nothing can be written to the cluster by KubeHeal until we say so.
+[08:05:12] Part 3: kill switch in test mode. We hold a CPU drift on prod/victim-app, approve the fix in the dashboard, and show that it is only a dry run.
+1 pending approval(s) recorded as already known
+[08:05:13] Current victim-app CPU request/limit: 100m/500m
+[08:05:13] Injecting the drift: CPU request and limit 50m on prod/victim-app (a one-field change that probes will not notice).
+[08:05:13] Waiting for Fusion to ask a human (this is the real Health Agent and Fusion chain, no script decides)...
+inc-20261120-023514-2d4374ee
+[08:05:18] Fusion raised a human_patch approval: inc-20261120-023514-2d4374ee
+[08:05:18] CLICK NOW: approve it. This is test mode, so the click is a dry run.
+  Open http://localhost:8500/approvals, find inc-20261120-023514-2d4374ee, paste the admin token (off screen), click Approve.
+[08:05:18] (NoPause) skipped wait: Press Enter after you clicked Approve
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+  1 02:35:14 detection 
+  2 02:35:14 scores 
+  3 02:35:14 decision 
+  4 02:35:14 approval_requested 
+[08:05:55] Putting the CPU back to 100m/500m.
+1 demo approval(s) rejected with a note; earlier items left untouched
+[08:05:56] victim-app CPU now 100m/500m, mode test
+[08:05:56] The dry-run line was not seen, or the state did not return to normal.
+PART 3: use fallback: docs/kubeheal/demo-evidence/live-test-2026-11-19/02-killswitch/RESULT.md

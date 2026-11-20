@@ -1,0 +1,28 @@
+[08:06:10] demo.ps1 part 3, context k3d-kubeheal
+[08:06:11] Kill switch reads test (dry run): nothing can be written to the cluster by KubeHeal until we say so.
+[08:06:11] Part 3: kill switch in test mode. We hold a CPU drift on prod/victim-app, approve the fix in the dashboard, and show that it is only a dry run.
+1 pending approval(s) recorded as already known
+[08:06:11] Current victim-app CPU request/limit: 100m/500m
+[08:06:11] Injecting the drift: CPU request and limit 50m on prod/victim-app (a one-field change that probes will not notice).
+[08:06:11] Waiting for Fusion to ask a human (this is the real Health Agent and Fusion chain, no script decides)...
+inc-20261120-023613-0ec3012c
+[08:06:17] Fusion raised a human_patch approval: inc-20261120-023613-0ec3012c
+[08:06:17] CLICK NOW: approve it. This is test mode, so the click is a dry run.
+  Open http://localhost:8500/approvals, find inc-20261120-023613-0ec3012c, paste the admin token (off screen), click Approve.
+[08:06:17] (NoPause) skipped wait: Press Enter after you clicked Approve
+  1 02:36:13 detection 
+  2 02:36:13 scores 
+  3 02:36:13 decision 
+  4 02:36:13 approval_requested 
+  5 02:36:17 dry_run_approved demo test part 3
+  5 02:36:17 request_accepted 
+  6 02:36:17 plan 
+  7 02:36:17 metrics_before 
+  8 02:36:17 blocked 
+  9 02:36:17 result DRY RUN: would have PATCH prod/victim-app (patch_deployment)
+ 10 02:36:17 executor_result DRY RUN: would have PATCH prod/victim-app (patch_deployment)
+[08:06:17] The ledger says: DRY RUN: would have PATCH prod/victim-app. The Executor stopped at the kill-switch gate.
+[08:06:17] Putting the CPU back to 100m/500m.
+1 demo approval(s) rejected with a note; earlier items left untouched
+[08:06:18] victim-app CPU now 100m/500m, mode test
+PART 3: PASS

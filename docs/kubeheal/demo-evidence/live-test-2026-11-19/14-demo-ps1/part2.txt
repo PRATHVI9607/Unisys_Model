@@ -1,0 +1,14 @@
+[08:04:31] demo.ps1 part 2, context k3d-kubeheal
+[08:04:31] Kill switch reads test (dry run): nothing can be written to the cluster by KubeHeal until we say so.
+[08:04:31] Part 2: dashboard and Grafana tour. Read only; we only check each page answers.
+[08:04:31] page http://localhost:8500/approvals answered 200
+[08:04:32] page http://localhost:8500/incidents/inc-20261111-064007-dc7779a4 answered 200
+[08:04:32] page http://localhost:8500/baseline-candidates answered 200
+[08:04:32] Grafana health: ok
+[08:04:32] CLICK NOW: look at the pages in your browser, in this order.
+  1. http://localhost:8500/approvals  (Kill switch card says test, mode history, incident list)
+  2. http://localhost:8500/incidents/inc-20261111-064007-dc7779a4  (ledger timeline, no freeze held)
+  3. http://localhost:8500/baseline-candidates
+  4. http://localhost:3000  (log in yourself, off screen) then the dashboard KubeHeal Overview
+[08:04:32] (NoPause) skipped wait: Press Enter when you have shown all four
+PART 2: PASS

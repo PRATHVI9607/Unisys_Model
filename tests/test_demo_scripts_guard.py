@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEMO_DIR = ROOT / "docs" / "kubeheal" / "demo"
 PREFLIGHT = DEMO_DIR / "preflight.ps1"
 RESET = DEMO_DIR / "reset_demo.ps1"
-SCRIPTS = [PREFLIGHT, RESET]
+DEMO = DEMO_DIR / "demo.ps1"
+HELPERS = DEMO_DIR / "demo_helpers.py"
+SCRIPTS = [PREFLIGHT, RESET, DEMO]
 CTX = "k3d-kubeheal"
 DEAD_URL = "http://127.0.0.1:9"      # discard port, nothing listens: keeps tests off any real port-forward
 
@@ -555,3 +557,65 @@ def test_reset_only_deletes_by_exact_name():
             assert "$p.Name" in line and "$p.Resource" in line and "'-l'" not in line and "--selector" not in line
     assert "--all" not in text.replace("--all-", "")
     assert "'-A'" not in text
+
+
+# ------------------------------------------------------------------ demo.ps1 (presenter runner)
+
+@needs_pwsh
+@pytest.mark.parametrize("part", range(2, 9))
+def test_demo_fallback_prints_existing_evidence_and_touches_nothing(part, shims):
+    result = _run(DEMO, shims, "-Part", str(part), "-Fallback")
+    assert result.returncode == 0, result.stdout + result.stderr
+    lines = [ln.strip() for ln in result.stdout.splitlines()]
+    final = [ln for ln in lines if ln.startswith(f"PART {part}: use fallback: ")]
+    assert len(final) == 1 and lines[-1] == final[0]
+    files = [ln for ln in lines if ln.startswith("docs/")]
+    assert files and final[0].endswith(files[0])
+    for f in files:
+        assert (ROOT / f).exists(), f"fallback evidence missing: {f}"
+    assert not shims["log"].exists() or shims["log"].read_text(encoding="utf-8") == "", "fallback ran an external command"
+
+
+@needs_pwsh
+@pytest.mark.parametrize("part", range(2, 9))
+def test_demo_part_refuses_when_mode_is_not_test_and_changes_nothing(part, shims):
+    result = _run(DEMO, shims, "-Part", str(part), scenario={"mode": "enforce"})
+    assert result.returncode == 3, result.stdout + result.stderr
+    assert "REFUSING" in result.stdout and f"PART {part}: use fallback:" in result.stdout
+    calls = _log_calls(shims["log"])
+    _assert_context_everywhere(calls)
+    assert _mutating_tokens(calls) == []
+
+
+@needs_pwsh
+@pytest.mark.parametrize("part", ["0", "1", "9"])
+def test_demo_rejects_parts_outside_2_to_8(part, shims):
+    result = _run(DEMO, shims, "-Part", part)
+    assert result.returncode == 2 and "usage" in result.stdout
+    assert not shims["log"].exists() or shims["log"].read_text(encoding="utf-8") == ""
+
+
+def test_demo_script_static_safety():
+    text = DEMO.read_text(encoding="utf-8")
+    direct = [ln for ln in text.splitlines() if re.search(r"&\s+kubectl\s", ln)]
+    assert len(direct) == 1 and "--context $KubeContext" in direct[0]
+    assert "delete" not in text.lower().replace("deleted", "")
+    for banned in ("hybrid-demo", "ALLOW_PUSH", "git push", "--all-namespaces", "FLUSH"):
+        assert banned not in text, banned
+    assert chr(0x2014) not in text
+    # the HMAC Secret is only ever named (-o name), its value is never read
+    for ln in text.splitlines():
+        if "kubeheal-containment-hmac" in ln:
+            assert "'-o', 'name'" in ln, ln
+    # enforce windows only in parts 5 and 7: the dead-man is armed before any window and the lock is released in finally blocks
+    assert text.count("Start-DeadMan ") >= 2 and "Set-Lock 'RELEASED'" in text
+    assert text.index("function Invoke-Part5") < text.index("Start-DeadMan $runDir 300") < text.index("Invoke-Py @($runner, 'window')")
+    assert text.index("function Invoke-Part7") < text.index("Start-DeadMan $runDir 420") < text.index("'window', $incident")
+
+
+def test_demo_helpers_never_print_the_token_or_read_the_hmac_secret():
+    text = HELPERS.read_text(encoding="utf-8")
+    assert "kubeheal-containment-hmac" not in text
+    assert "print(token" not in text and "print(tok" not in text
+    assert text.count('"--context", CTX') == 1
+    assert chr(0x2014) not in text

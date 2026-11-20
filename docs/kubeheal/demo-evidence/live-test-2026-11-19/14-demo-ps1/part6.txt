@@ -1,0 +1,100 @@
+[08:04:49] demo.ps1 part 6, context k3d-kubeheal
+[08:04:49] Kill switch reads test (dry run): nothing can be written to the cluster by KubeHeal until we say so.
+[08:04:49] Part 6: the guardrails. Signed and unsigned requests, invalid requests, and the model being unsure (M2).
+1 pending approval(s) recorded as already known
+[08:04:50] The signing key lives in Secret secret/kubeheal-containment-hmac (name only, never its value).
+[08:04:50] Check 1: signed request is accepted (dry run), unsigned and tampered are refused.
+HMAC smoke target: dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr on k3d-kubeheal-server-0; mode=test
+signed: status=dry_run reason=mode_test: nothing was written mode_seen=test result_hmac=valid
+unsigned: status=refused reason=invalid_hmac mode_seen=test result_hmac=valid
+tampered: status=refused reason=invalid_hmac mode_seen=test result_hmac=valid
+Cleanup verified: run-owned Redis messages/results removed; mode remains test
+[08:04:51] Check 2: four invalid requests (bad namespace, unknown action, missing pod id, protected namespace) are refused.
+{
+  "cases": [
+    {
+      "case": "bad_namespace",
+      "frozen": "0",
+      "reason": "bad_namespace",
+      "request_id": "a049040394834bdd9658e62a1bb3a766",
+      "response_hmac": "valid",
+      "status": "refused"
+    },
+    {
+      "case": "unknown_action",
+      "frozen": "0",
+      "reason": "bad_action: 'wipe'",
+      "request_id": "240101572d784f37bee6a3fcd4db4e5d",
+      "response_hmac": "valid",
+      "status": "refused"
+    },
+    {
+      "case": "missing_field",
+      "frozen": "0",
+      "reason": "bad_pod_uid",
+      "request_id": "ee4aca305741415a910e2086f70f924d",
+      "response_hmac": "valid",
+      "status": "refused"
+    },
+    {
+      "case": "protected_label",
+      "frozen": "0",
+      "reason": "namespace_protected: the namespace carries kubeheal/protected or is unknown",
+      "request_id": "96cbe082b1964009b153d3895810168c",
+      "response_hmac": "valid",
+      "status": "refused"
+    }
+  ],
+  "cleanup": "run-owned Redis messages/results removed",
+  "mode": "test",
+  "node": "k3d-kubeheal-server-0",
+  "protected_label_restored": true,
+  "run_id": "986f64d34e744c3387c10639e6290ba0",
+  "scripted": true,
+  "security_agent_log": [
+    "INFO:agents.security_agent.containment:containment freeze bad_namespace/f10-scripted-dev-7dcb717d-85bccff564-9hdkr -> refused bad_namespace",
+    "INFO:agents.security_agent.containment:containment wipe dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr -> refused bad_action: 'wipe'",
+    "INFO:agents.security_agent.containment:containment freeze dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr -> refused bad_pod_uid",
+    "INFO:agents.security_agent.containment:containment freeze dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr -> refused namespace_protected: the namespace carries kubeheal/protected or is unknown"
+  ],
+  "target": "dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr"
+}
+[08:04:56] Check 3: an old (stale) request and a request naming the wrong pod are refused.
+{
+  "allowed_age_s": 30.0,
+  "cases": [
+    {
+      "case": "stale",
+      "frozen": "0",
+      "reason": "expired",
+      "request_id": "1aa9898ddd1a4214a59e350d60ea735b",
+      "response_hmac": "valid",
+      "sent_age_ms": 120000,
+      "status": "refused"
+    },
+    {
+      "case": "uid_mismatch",
+      "frozen": "0",
+      "reason": "pod_uid_mismatch",
+      "request_id": "f8afc62bd7bb4540a30a27fd410ff2c8",
+      "response_hmac": "valid",
+      "sent_age_ms": 0,
+      "status": "refused"
+    }
+  ],
+  "cleanup": "run-owned Redis messages/results removed",
+  "mode": "test",
+  "node": "k3d-kubeheal-server-0",
+  "run_id": "2704399a241a4d9c951dbb5bb1fac280",
+  "scripted": true,
+  "security_agent_log": [
+    "INFO:agents.security_agent.containment:containment freeze dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr -> refused expired",
+    "INFO:agents.security_agent.containment:containment freeze dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr -> refused pod_uid_mismatch"
+  ],
+  "target": "dev/f10-scripted-dev-7dcb717d-85bccff564-9hdkr"
+}
+[08:04:59] Check 4: when the model prediction set has two labels, the policy asks a human instead of acting (M2).
+{"control_single_label_dev": {"adjusted_score": 0.693, "decision": "human_patch", "rationale": "Medium confidence. health_adj=0.69, sec_adj=0.07. Human approval."}, "decision_input_facts": {"burn_in_mode": false, "circuit_breaker_patches": 0, "health_label": "degraded", "health_prediction_set": ["degraded", "benign"], "health_risk": 0.99, "metric_samples_seen": 103, "mode": "test", "models_ok": true, "namespace_protected": false, "namespace_tier": "prod", "sec_label": "benign", "sec_prediction_set": ["benign"], "sec_risk": 0.1, "security_fresh": true}, "incident_id": "inc-20261120-023500-8cc237d0", "live_chain": {"action_state": "human_pending", "decision": {"adjusted_score": 1.188, "decision": "human_patch", "rationale": "Health incident. Automatic action blocked: prediction set is not exactly one label (health_set=['degraded', 'benign'], sec_set=['benign']); an automatic action needs a one-label set. Human approval required."}}, "mode": "test", "run_id": "ad8677c9e72042a384849c883f1c23bc", "scripted": true, "target": "prod/victim-app", "twin_single_label_prod": {"adjusted_score": 1.188, "decision": "auto_patch", "rationale": "Health incident. health_risk=0.99, 1 changed field(s) from the spec diff. AUTO-PATCH."}}
+[08:05:00] M2: with two labels the decision is human_patch; the same event with one label would be auto_patch.
+1 demo approval(s) rejected with a note; earlier items left untouched
+PART 6: PASS
