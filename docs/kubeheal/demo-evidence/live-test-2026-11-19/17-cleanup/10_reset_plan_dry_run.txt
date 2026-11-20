@@ -1,0 +1,46 @@
+reset_demo, context k3d-kubeheal, mode DRY RUN (nothing is changed)
+SKIP (safety record): Deployment dev/victim-app
+SKIP (safety record): Deployment prod/victim-app
+SKIP (safety record): Service dev/victim-app
+SKIP (safety record): Service prod/victim-app
+SKIP (safety record): VolumeSnapshot prod/kubeheal-roll-victim-data-1794370544 (source PVC victim-data)
+SKIP (safety record): VolumeSnapshot prod/kubeheal-roll-victim-data-1794370844 (source PVC victim-data)
+SKIP (safety record): VolumeSnapshot prod/kubeheal-roll-victim-data-1794578778 (source PVC victim-data)
+SKIP (safety record): VolumeSnapshot prod/kubeheal-roll-victim-data-1794579076 (source PVC victim-data)
+SKIP (safety record): VolumeSnapshot prod/kubeheal-roll-victim-data-1795106574 (source PVC victim-data)
+SKIP (safety record): PVC prod/victim-data
+SKIP (safety record): redis key kubeheal:baseline:dev:victim-app
+SKIP (safety record): redis key kubeheal:security:score:dev:victim-app
+SKIP (safety record): redis key kubeheal:baseline:prod:victim-app
+SKIP (safety record): redis key kubeheal:rollback:prod:victim-app
+SKIP (safety record): redis key kubeheal:security:score:prod:victim-app
+SKIP (safety record): 1 redis key(s) match kubeheal:baseline-veto:*
+SKIP (safety record): 73 redis key(s) match kubeheal:fusion:incident:*
+SKIP (safety record): 1 redis key(s) match kubeheal:cbw:*
+
+PLAN: delete Deployment dev/f10-scripted-dev-7dcb717d
+PLAN: delete Deployment prod/f10-scripted-prod-7dcb717d
+PLAN: delete Deployment staging/f3-dry-1
+PLAN: delete Deployment staging/f3-live-0a
+PLAN: delete Service dev/f10-scripted-dev-7dcb717d
+PLAN: delete Service prod/f10-scripted-prod-7dcb717d
+PLAN: delete PVC staging/f3-dry-1-data
+PLAN: delete PVC staging/f3-dry-1-data-restore-inc-20261120-015914-0602e9ed
+PLAN: delete PVC staging/f3-live-0a-data
+PLAN: delete PVC staging/f3-live-0a-data-restore-inc-20261119-162006-81f2c496
+PLAN: delete redis key kubeheal:baseline:dev:f10-scripted-dev-7dcb717d
+PLAN: delete redis key kubeheal:rollback:dev:f10-scripted-dev-7dcb717d
+PLAN: delete redis key kubeheal:security:score:dev:f10-scripted-dev-7dcb717d
+PLAN: delete redis key kubeheal:baseline:prod:f10-scripted-prod-7dcb717d
+PLAN: delete redis key kubeheal:security:score:prod:f10-scripted-prod-7dcb717d
+PLAN: delete redis key kubeheal:security:score:staging:f3-live-0a
+PLAN: delete redis key kubeheal:security:score:staging:f3-dry-1
+REPORT: VolumeSnapshot staging/kubeheal-forensic-f3-dry-1-data-inc-20261120-015914-0602e9ed has scratch source PVC f3-dry-1-data but no scratch label or name; not touched
+REPORT: VolumeSnapshot staging/kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496 has scratch source PVC f3-live-0a-data but no scratch label or name; not touched
+REPORT: VolumeSnapshot staging/kubeheal-roll-f3-dry-1-data-1795139928 has scratch source PVC f3-dry-1-data but no scratch label or name; not touched
+REPORT: VolumeSnapshot staging/kubeheal-roll-f3-live-0a-data-1795105166 has scratch source PVC f3-live-0a-data but no scratch label or name; not touched
+REPORT: VolumeSnapshot staging/kubeheal-roll-f3-live-0a-data-restore-inc-20261119-162006-81f2c496-1795106574 has scratch source PVC f3-live-0a-data-restore-inc-20261119-162006-81f2c496 but no scratch label or name; not touched
+REPORT: pending approvals 1: inc-20261119-150321-a59739db (not changed)
+REPORT: escalation stream kubeheal.escalations holds 17 entries (history, not changed)
+
+DRY RUN: 17 planned action(s), nothing was changed. Re-run with -Apply to execute them.

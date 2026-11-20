@@ -15,12 +15,12 @@ No new enforce window was opened for this step. The pair is the `rehearse` (test
 ## Result
 | Check | Expected | Observed | Result |
 |---|---|---|---|
-| Same input, different mode | decision identical apart from `dry_run` | adjusted score 0.95 in both; `dry_run` True versus False | PASS |
+| Same input, different mode | decision identical apart from `dry_run` | adjusted score 0.95 in both; `dry_run` True versus False; but separate incidents, not one incident run twice | PARTIAL |
 | Test mode planned equals the first actions applied | the four planned actions are the first four applied | yes in both pairs (names match) | PASS |
 | Test mode wrote nothing to Kubernetes | one `blocked` at the first write, no `intent_*` entries | pair 2 ledger has `blocked` and no `intent_*`; pair 1 line shows the DRY RUN outcome; the scratch objects of the rehearsal were not diffed | PASS for the ledger, not measured as a cluster diff |
 | Mode afterwards | `test`, dead-man observed | yes for both enforce windows (37 s and 40 s) | PASS |
 
-**Verdict: PASS** as a ledger-level comparison of two real pairs.
+**Verdict: PARTIAL** (owner ruling 2026-11-20). The two pairs were different incidents (a test-mode rehearsal and a separate enforce run, with different incident ids), not the same incident run twice, so this is not the paired comparison as planned. It is a ledger-level comparison of two real test/enforce pairs of the same scripted alert, and it does show planned (7 entries, a `blocked` gate, one DRY RUN line) versus applied (42 entries).
 
 ## Caveats
 - The pairs use a scripted alert on a scratch workload (Falco is absent); this is the kill switch, not detection.

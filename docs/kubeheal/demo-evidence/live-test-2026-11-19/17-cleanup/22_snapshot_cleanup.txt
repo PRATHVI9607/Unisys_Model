@@ -1,0 +1,17 @@
+== before deleting snapshots
+NAME                                                                            READY   SOURCE
+kubeheal-forensic-f3-dry-1-data-inc-20261120-015914-0602e9ed                    true    f3-dry-1-data
+kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496                  true    f3-live-0a-data
+kubeheal-roll-f3-dry-1-data-1795139928                                          true    f3-dry-1-data
+kubeheal-roll-f3-live-0a-data-1795105166                                        true    f3-live-0a-data
+kubeheal-roll-f3-live-0a-data-restore-inc-20261119-162006-81f2c496-1795106574   true    f3-live-0a-data-restore-inc-20261119-162006-81f2c496
+== delete exactly the 3 rolling snapshots
+volumesnapshot.snapshot.storage.k8s.io "kubeheal-roll-f3-dry-1-data-1795139928" deleted from staging namespace
+volumesnapshot.snapshot.storage.k8s.io "kubeheal-roll-f3-live-0a-data-1795105166" deleted from staging namespace
+volumesnapshot.snapshot.storage.k8s.io "kubeheal-roll-f3-live-0a-data-restore-inc-20261119-162006-81f2c496-1795106574" deleted from staging namespace
+== after
+NAME                                                             READY   SOURCE
+kubeheal-forensic-f3-dry-1-data-inc-20261120-015914-0602e9ed     true    f3-dry-1-data
+kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496   true    f3-live-0a-data
+== staging pvc/deploy
+No resources found in staging namespace.
