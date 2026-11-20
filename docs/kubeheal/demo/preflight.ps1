@@ -291,14 +291,19 @@ else { Add-Check '10 Helm release kubeheal' 'FAIL' ("release kubeheal not found 
 $found = @()
 $unreadable = @()
 foreach ($ns in $Namespaces) {
-    $r = Invoke-Kube @('-n', $ns, 'get', 'deployments,services', '-l', 'kubeheal.io/scripted', '-o', 'json')
+    $r = Invoke-Kube @('-n', $ns, 'get', 'deployments,services,persistentvolumeclaims', '-o', 'json')
     $j = ConvertFrom-JsonSafe $r.Text
     if ($r.Code -ne 0 -or $null -eq $j) { $unreadable += $ns; continue }
-    foreach ($o in @($j.items)) { $found += ('{0}/{1}/{2}' -f $ns, $o.kind.ToLower(), $o.metadata.name) }
+    foreach ($o in @($j.items)) {
+        $lab = $o.metadata.labels
+        $scripted = $false
+        if ($lab) { $scripted = ($null -ne $lab.PSObject.Properties['kubeheal.io/scripted']) -or ($null -ne $lab.PSObject.Properties['kubeheal.io/f3-run']) }
+        if ($scripted -or ([string]$o.metadata.name -cmatch '^(f3-|f5-scripted-|f7-scripted-|f10-scripted-)')) { $found += ('{0}/{1}/{2}' -f $ns, ([string]$o.kind).ToLower(), $o.metadata.name) }
+    }
 }
 if ($unreadable.Count -gt 0) { Add-Check '11 No scratch objects' 'WARN' ("could not list namespaces: {0}" -f ($unreadable -join ', ')) 'check access to the namespaces' }
 elseif ($found.Count -gt 0) { Add-Check '11 No scratch objects' 'WARN' ("scripted objects present: {0}" -f ($found -join ', ')) 'run reset_demo.ps1 (dry run first), then re-run this script' }
-else { Add-Check '11 No scratch objects' 'PASS' 'no Deployment or Service labelled kubeheal.io/scripted in dev, prod, staging' }
+else { Add-Check '11 No scratch objects' 'PASS' 'no scratch Deployment, Service or PVC (kubeheal.io/scripted or f3-run marker, or an f3-, f5-scripted-, f7-scripted-, f10-scripted- name) in dev, prod, staging' }
 
 # 12. Cluster lock file
 if (-not (Test-Path -LiteralPath $LockFile)) {

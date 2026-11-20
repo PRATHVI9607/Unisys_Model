@@ -288,6 +288,23 @@ def test_preflight_derives_k3d_counts_from_nodes_when_counts_are_absent(shims, f
 
 
 @needs_pwsh
+def test_preflight_warns_about_f3_and_f10_scratch_objects_by_name_or_label(shims, fake_http):
+    _, url = fake_http
+    scenario = _healthy()
+    key = "deployments,services,persistentvolumeclaims"
+    scenario["kube"]["staging|" + key] = [{**_obj("f3-dry-1"), "kind": "Deployment"}, {**_obj("plain-app"), "kind": "Deployment"},
+                                          {**_obj("data", {"kubeheal.io/f3-run": "x"}), "kind": "PersistentVolumeClaim"}]
+    scenario["kube"]["dev|" + key] = [{**_obj("f10-scripted-dev-abc"), "kind": "Deployment"}]
+    result = _preflight(shims, url, scenario)
+    assert result.returncode == 0, result.stdout
+    line = next(ln for ln in result.stdout.splitlines() if "11 No scratch objects" in ln)
+    assert line.startswith("[WARN]")
+    for expected in ("f3-dry-1", "f10-scripted-dev-abc", "/data"):
+        assert expected in line
+    assert "plain-app" not in line
+
+
+@needs_pwsh
 def test_preflight_pending_approvals_are_a_warning_not_a_failure(shims, fake_http):
     handler, url = fake_http
     handler.approvals = {"pending": [{"incident_id": "inc-9"}, {"incident_id": "inc-10"}], "count": 2}
