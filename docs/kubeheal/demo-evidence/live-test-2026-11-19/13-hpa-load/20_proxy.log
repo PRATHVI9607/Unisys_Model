@@ -1,0 +1,1 @@
+Grafana header proxy on http://127.0.0.1:3100 -> http://localhost:3000 (credentials loaded, not shown)
