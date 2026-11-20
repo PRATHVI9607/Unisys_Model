@@ -1,0 +1,5 @@
+approvals -> 200
+incidents/inc-20261111-064007-dc7779a4 -> 200
+baseline-candidates -> 200
+grafana health: {"database":"ok","version":"11.2.2+security-01","commit":"dc86a9eafb60272b8bed5a70e21b80ba641e5bf0"}
+mode: test

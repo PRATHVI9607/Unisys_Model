@@ -1,0 +1,193 @@
+[
+ {
+  "sequence": 1,
+  "step": "detection",
+  "timestamp": "2026-11-20T01:55:51.747598+00:00",
+  "payload": {
+   "deployment": "victim-app",
+   "health_event_id": "health-20261120-015550-938975-victim-app-50",
+   "namespace": "prod",
+   "pod": "",
+   "security_event_id": null,
+   "signals": [
+    "health"
+   ]
+  }
+ },
+ {
+  "sequence": 2,
+  "step": "scores",
+  "timestamp": "2026-11-20T01:55:51.754972+00:00",
+  "payload": {
+   "compound": false,
+   "correlation_reasons": [],
+   "correlation_score": 0.0,
+   "health": {
+    "health_label": "degradation",
+    "health_prediction_set": "[]",
+    "health_risk": "0.5984",
+    "health_uncertain": "true",
+    "model_scored": "true",
+    "model_version": "health-5.0.0-a374e498",
+    "top_factors_json": "[{\"feature\": \"cpu_throttle_mean\", \"value\": 0.40181268882175225, \"contribution\": 1.7511924866200124}, {\"feature\": \"latency_p99_mean_s\", \"value\": 0.37375000000000047, \"contribution\": 1.2854452176843691}, {\"feature\": \"cpu_limit_ratio\", \"value\": 0.1, \"contribution\": 1.0730143733484847}, {\"feature\": \"cpu_request_ratio\", \"value\": 0.5, \"contribution\": 0.28288141013480395}, {\"feature\": \"request_rate_log\", \"value\": 2.5667791841386127, \"contribution\": -0.273868572479373}]",
+    "top_field": "template.spec.containers[0].resources.limits.cpu"
+   },
+   "security": {}
+  }
+ },
+ {
+  "sequence": 3,
+  "step": "decision",
+  "timestamp": "2026-11-20T01:55:51.761130+00:00",
+  "payload": {
+   "adjusted_score": 0.71808,
+   "attributions": {
+    "health_top_factors": [
+     {
+      "contribution": 1.7511924866200124,
+      "feature": "cpu_throttle_mean",
+      "value": 0.40181268882175225
+     },
+     {
+      "contribution": 1.2854452176843691,
+      "feature": "latency_p99_mean_s",
+      "value": 0.37375000000000047
+     },
+     {
+      "contribution": 1.0730143733484847,
+      "feature": "cpu_limit_ratio",
+      "value": 0.1
+     },
+     {
+      "contribution": 0.28288141013480395,
+      "feature": "cpu_request_ratio",
+      "value": 0.5
+     },
+     {
+      "contribution": -0.273868572479373,
+      "feature": "request_rate_log",
+      "value": 2.5667791841386127
+     }
+    ],
+    "methods": {
+     "top_factors": "top_factors_json as published by the model services"
+    },
+    "security_top_factors": []
+   },
+   "causal_chain": [],
+   "compound": false,
+   "decision": "human_patch",
+   "dry_run": true,
+   "health_prediction_set": [],
+   "health_uncertain": "true",
+   "model_issues": [],
+   "models_ok": true,
+   "namespace_protected": false,
+   "namespace_tier": "prod",
+   "patch_fields": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "rationale": "Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.",
+   "rule_path": false,
+   "rule_reasons": [],
+   "sec_prediction_set": null,
+   "sec_uncertain": null,
+   "security_fresh": true,
+   "security_fresh_source": "hash",
+   "top_factors_json": {
+    "health": "[{\"feature\": \"cpu_throttle_mean\", \"value\": 0.40181268882175225, \"contribution\": 1.7511924866200124}, {\"feature\": \"latency_p99_mean_s\", \"value\": 0.37375000000000047, \"contribution\": 1.2854452176843691}, {\"feature\": \"cpu_limit_ratio\", \"value\": 0.1, \"contribution\": 1.0730143733484847}, {\"feature\": \"cpu_request_ratio\", \"value\": 0.5, \"contribution\": 0.28288141013480395}, {\"feature\": \"request_rate_log\", \"value\": 2.5667791841386127, \"contribution\": -0.273868572479373}]",
+    "security": null
+   }
+  }
+ },
+ {
+  "sequence": 4,
+  "step": "approval_requested",
+  "timestamp": "2026-11-20T01:55:51.767559+00:00",
+  "payload": {
+   "decision": "human_patch",
+   "rationale": "Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.",
+   "status": "pending"
+  }
+ },
+ {
+  "sequence": 5,
+  "step": "dry_run_approved",
+  "timestamp": "2026-11-20T01:56:32.711620+00:00",
+  "payload": {
+   "action": "patch",
+   "approved_by": "admin:dashboard-admin",
+   "dry_run": true,
+   "exec_stream_id": "1795139792710-0",
+   "mode": "test",
+   "mode_readable": true,
+   "note": "dry run part 3, test mode"
+  }
+ },
+ {
+  "sequence": 5,
+  "step": "request_accepted",
+  "timestamp": "2026-11-20T01:56:32.713138+00:00",
+  "payload": {
+   "action": "patch",
+   "containment_label": "",
+   "deployment": "victim-app",
+   "dry_run_requested": true,
+   "human_followup": false,
+   "namespace": "prod",
+   "patch_fields": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "pod": "",
+   "restore_after": false,
+   "rule_path": false,
+   "rule_reasons": []
+  }
+ },
+ {
+  "sequence": 6,
+  "step": "plan_refused",
+  "timestamp": "2026-11-20T01:56:32.727527+00:00",
+  "payload": {
+   "candidates": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "reason": "no_drift_at_fields:template.spec.containers[0].resources.limits.cpu,template.spec.containers[0].resources.requests.cpu"
+  }
+ },
+ {
+  "sequence": 7,
+  "step": "result",
+  "timestamp": "2026-11-20T01:56:32.734067+00:00",
+  "payload": {
+   "outcome": "escalated:no_drift_at_fields:template.spec.containers[0].resources.limits.cpu,template.spec.containers[0].resources.requests.cpu"
+  }
+ },
+ {
+  "sequence": 8,
+  "step": "executor_escalation",
+  "timestamp": "2026-11-20T01:56:32.738806+00:00",
+  "payload": {
+   "deployment": "victim-app",
+   "namespace": "prod",
+   "reason": "escalated:no_drift_at_fields:template.spec.containers[0].resources.limits.cpu,template.spec.containers[0].resources.requests.cpu",
+   "required": "human"
+  }
+ },
+ {
+  "sequence": 9,
+  "step": "executor_result",
+  "timestamp": "2026-11-20T01:56:32.743302+00:00",
+  "payload": {
+   "action": "patch",
+   "approved_by": "admin:dashboard-admin",
+   "deployment": "victim-app",
+   "namespace": "prod",
+   "outcome": "escalated:no_drift_at_fields:template.spec.containers[0].resources.limits.cpu,template.spec.containers[0].resources.requests.cpu",
+   "pod": ""
+  }
+ }
+]

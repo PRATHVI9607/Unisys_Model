@@ -1,0 +1,6 @@
+prod/victim-app pending: [('inc-20261119-162421-4949873c', '16:24:21'), ('inc-20261119-162501-c1ac11f7', '16:25:01'), ('inc-20261119-162726-5fc58fc6', '16:27:26'), ('inc-20261119-162828-9ea56bc6', '16:28:28')]
+ rejected inc-20261119-162421-4949873c rejected
+ rejected inc-20261119-162501-c1ac11f7 rejected
+ rejected inc-20261119-162726-5fc58fc6 rejected
+KEEP: inc-20261119-162828-9ea56bc6
+pending now: ['inc-20261119-150321-a59739db dev/victim-app', 'inc-20261119-162828-9ea56bc6 prod/victim-app']

@@ -1,0 +1,2 @@
+{"status":"rejected","incident_id":"inc-20261120-020040-ba3188d4","queued":false,"rejected_by":"admin:dashboard-admin"}
+{"status":"rejected","incident_id":"inc-20261120-020120-1b9fdb15","queued":false,"rejected_by":"admin:dashboard-admin"}

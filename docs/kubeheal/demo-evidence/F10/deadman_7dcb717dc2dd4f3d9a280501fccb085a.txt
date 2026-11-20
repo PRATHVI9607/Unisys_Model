@@ -1,0 +1,2 @@
+DEAD-MAN START run=7dcb717dc2dd4f3d9a280501fccb085a context=k3d-kubeheal started_utc=2026-11-20T02:13:54.2985406Z timeout_s=600
+DEAD-MAN END run=7dcb717dc2dd4f3d9a280501fccb085a ended_utc=2026-11-20T02:15:42.5019422Z mode=test ended_by=mode_returned_to_test

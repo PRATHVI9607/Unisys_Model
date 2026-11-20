@@ -1,0 +1,2 @@
+DEAD-MAN START run=fa3b642263f94b8bae8522484446a039 context=k3d-kubeheal started_utc=2026-11-19T16:19:48.8778415Z timeout_s=300
+DEAD-MAN END run=fa3b642263f94b8bae8522484446a039 ended_utc=2026-11-19T16:20:39.4888900Z mode=test ended_by=mode_returned_to_test

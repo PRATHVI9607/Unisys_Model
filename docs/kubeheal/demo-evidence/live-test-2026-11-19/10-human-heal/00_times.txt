@@ -1,0 +1,7 @@
+step8 prep start 2026-11-19T16:23:37Z
+drift injected 2026-11-19T16:23:38Z
+go8 received; sequence start 2026-11-19T16:40:26Z
+WINDOW OPEN 2026-11-19T16:41:06Z
+mode: enforce at 2026-11-19T16:41:06Z
+drift reverted by hand 2026-11-19T16:45:47Z
+step8 end 2026-11-19T16:47:07Z

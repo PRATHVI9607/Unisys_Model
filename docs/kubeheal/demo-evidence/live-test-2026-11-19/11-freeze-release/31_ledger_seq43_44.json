@@ -1,0 +1,41 @@
+[
+ {
+  "sequence": 43,
+  "step": "snapshot_freeze_release_dry_run",
+  "timestamp": "2026-11-19T16:47:46.041418+00:00",
+  "payload": {
+   "actor": "admin:dashboard-admin",
+   "forced": false,
+   "incident_closed": true,
+   "mode": "test",
+   "mode_readable": true,
+   "note": "DRY RUN: would have released the freeze; nothing was removed",
+   "pvcs": [
+    {
+     "namespace": "staging",
+     "pvc": "f3-live-0a-data"
+    }
+   ],
+   "reason": "step 10 dry run in test mode, nothing should be removed"
+  }
+ },
+ {
+  "sequence": 44,
+  "step": "snapshot_freeze_released",
+  "timestamp": "2026-11-20T01:47:10.504074+00:00",
+  "payload": {
+   "actor": "admin:dashboard-admin",
+   "forced": false,
+   "incident_closed": true,
+   "mode": "enforce",
+   "mode_readable": true,
+   "pvcs": [
+    {
+     "namespace": "staging",
+     "pvc": "f3-live-0a-data"
+    }
+   ],
+   "reason": "live test step 10 release"
+  }
+ }
+]

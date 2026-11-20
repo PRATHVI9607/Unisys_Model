@@ -1,0 +1,27 @@
+## dead-man log
+DEAD-MAN START run=fa3b642263f94b8bae8522484446a039 context=k3d-kubeheal started_utc=2026-11-19T16:19:48.8778415Z timeout_s=300
+DEAD-MAN END run=fa3b642263f94b8bae8522484446a039 ended_utc=2026-11-19T16:20:39.4888900Z mode=test ended_by=mode_returned_to_test
+## mode: test
+## entropy_checked payload
+freeze_confirmed {"cgroup": "kubepods/burstable/pod140ed96e-5ba9-43cd-b1dd-061c40fdc1b1", "mode_seen": "enforce", "node": "k3d-kubeheal-agent-0", "request_id": "8a7ad4159eaa475693d7d77845b50c24"}
+forensic_snapshot_created {"pvc": "f3-live-0a-data", "snapshot": "kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496"}
+restored_pvc_created {"pvc": "f3-live-0a-data-restore-inc-20261119-162006-81f2c496", "snapshot": "kubeheal-roll-f3-live-0a-data-1795105166"}
+entropy_checked {"clean": true, "errors": [], "files_scanned": 5, "high_entropy_files": 0, "job": "kubeheal-entropy-inc-20261119-162006-81f2c496-68933f93", "pvcs": ["f3-live-0a-data-restore-inc-20261119-162006-81f2c496"], "unreadable": 0, "verdict": "clean"}
+## staging objects after the window
+deployment.apps/f3-live-0a 1/1 1 1
+pod/f3-live-0a-6668ff5775-gkj2n 1/1 Running 0
+persistentvolumeclaim/f3-live-0a-data Bound pvc-e2a396dc-fcba-4427-a707-822d2eeaf812 64Mi
+persistentvolumeclaim/f3-live-0a-data-restore-inc-20261119-162006-81f2c496 Bound pvc-b49773e6-0d42-4c04-85ba-429f4ab29b2e 64Mi
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496 true f3-live-0a-data 64Mi
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-live-0a-data-1795105166 true f3-live-0a-data 64Mi
+## restored pod /data
+total 20
+-rw-rw-r-- 1 10001 10001 13 Nov 19 16:19 clean_1.txt
+-rw-rw-r-- 1 10001 10001 13 Nov 19 16:19 clean_2.txt
+-rw-rw-r-- 1 10001 10001 13 Nov 19 16:19 clean_3.txt
+-rw-rw-r-- 1 10001 10001 13 Nov 19 16:19 clean_4.txt
+-rw-rw-r-- 1 10001 10001 13 Nov 19 16:19 clean_5.txt
+## quarantine labels on the pod: app=f3-live-0a,kubeheal.io/f3-run=f3-live-0a,pod-template-hash=6668ff5775
+## breaker staging: 1 of 3 ; ttl 3602
+## snapfreeze keys: kubeheal:snapfreeze:staging:f3-live-0a-data 
+## escalations since window: incident_id

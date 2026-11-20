@@ -1,0 +1,3 @@
+part7 prep: drift hold 02:02:07
+traffic started 02:02:07
+go7 received 02:08:27

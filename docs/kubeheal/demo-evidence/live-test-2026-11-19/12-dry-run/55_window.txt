@@ -1,0 +1,32 @@
+[2026-11-20T01:59:10Z] === ENFORCE WINDOW START 2026-11-20T01:59:10Z ===
+[2026-11-20T01:59:11Z] kubeheal-mode patched to enforce; read back: enforce
+[2026-11-20T01:59:11Z] mode switch seen in executor-6f799bdf85-qz4ww
+[2026-11-20T01:59:11Z] mode switch seen in fusion-agent-7c8898cb55-2qfsf
+[2026-11-20T01:59:12Z] mode switch seen in fusion-agent-7c8898cb55-jzlcf
+[2026-11-20T01:59:12Z] mode switch seen in security-agent-sp27f
+[2026-11-20T01:59:14Z] T0 (attack onset) 1795139954216: writing high-entropy .locked files into /data of f3-dry-1-5d75cfb846-c78j2
+[2026-11-20T01:59:14Z] total 280
+-rw-r--r-- 1 10001 10001    25 Nov 20 01:59 README_RANSOM.txt
+-rw-r--r-- 1 10001 10001    13 Nov 20 01:58 clean_1.txt
+-rw-r--r-- 1 10001 10001    13 Nov 20 01:58 clean_2.txt
+-rw-r--r-- 1 10001 10001    13 Nov 20 01:58 clean_3.txt
+-rw-r--r-- 1 10001 10001    13 Nov 20 01:58 clean_4.txt
+-rw-r--r-- 1 10001 10001    13 Nov 20 01:58 clean_5.txt
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_1.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_2.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_3.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_4.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_5.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_6.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_7.locked
+-rw-r--r-- 1 10001 10001 32768 Nov 20 01:59 doc_8.locked
+[2026-11-20T01:59:14Z] publishing scripted alert sec-f3-1795139954736-f3-dry-1 for staging/f3-dry-1-5d75cfb846-c78j2 (T0 1795139954216, risk 0.9500, set ["ransomware"], source model security-5.0.0-c6fa12d8)
+[2026-11-20T01:59:14Z] XADD id 1795139954743-0
+[2026-11-20T01:59:15Z] action stream: auto_contain incident=inc-20261120-015914-0602e9ed outcome=queued_for_executor dry_run=false
+[2026-11-20T01:59:19Z] action stream: executed_contain incident=inc-20261120-015914-0602e9ed outcome=contained dry_run=
+[2026-11-20T01:59:19Z] action stream: restore_requested incident=inc-20261120-015914-0602e9ed outcome=queued_for_executor dry_run=false
+[2026-11-20T01:59:45Z] action stream: executed_restore incident=inc-20261120-015914-0602e9ed outcome=restored dry_run=
+[2026-11-20T01:59:45Z] chain wait ended: executed_restore: restored
+[2026-11-20T01:59:50Z] kubeheal-mode patched to test; read back: test
+[2026-11-20T01:59:50Z] === ENFORCE WINDOW END 2026-11-20T01:59:50Z; mode now test ===
+[2026-11-20T01:59:50Z] WINDOW 2026-11-20T01:59:10Z -> 2026-11-20T01:59:50Z

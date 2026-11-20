@@ -1,0 +1,34 @@
+[
+ {
+  "sequence": 42,
+  "step": "executor_result",
+  "timestamp": "2026-11-20T01:59:41.658316+00:00",
+  "payload": {
+   "action": "restore",
+   "approved_by": "auto",
+   "deployment": "f3-dry-1",
+   "namespace": "staging",
+   "outcome": "restored",
+   "pod": "f3-dry-1-5d75cfb846-c78j2"
+  }
+ },
+ {
+  "sequence": 43,
+  "step": "snapshot_freeze_released",
+  "timestamp": "2026-11-20T02:09:56.373025+00:00",
+  "payload": {
+   "actor": "admin:dashboard-admin",
+   "forced": false,
+   "incident_closed": true,
+   "mode": "enforce",
+   "mode_readable": true,
+   "pvcs": [
+    {
+     "namespace": "staging",
+     "pvc": "f3-dry-1-data"
+    }
+   ],
+   "reason": "part 5 scratch freeze release"
+  }
+ }
+]

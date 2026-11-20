@@ -1,0 +1,23 @@
+[2026-11-20T01:58:36Z] persistentvolumeclaim/f3-dry-1-data created
+[2026-11-20T01:58:36Z] deployment.apps/f3-dry-1 created
+[2026-11-20T01:58:48Z] scratch pod f3-dry-1-5d75cfb846-c78j2 uid 447037cb-2632-499f-a33d-f45b7b6810b6
+[2026-11-20T01:58:48Z] volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-dry-1-data-1795139928 created
+[2026-11-20T01:58:50Z] snapshot kubeheal-roll-f3-dry-1-data-1795139928 readyToUse; creationTime 2026-11-20T01:58:48Z
+[2026-11-20T01:58:51Z] NAME                         READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                                                               SELECTOR
+deployment.apps/f3-dry-1     1/1     1            1           14s   app          kubeheal-registry:5000/kubeheal/victim-app:b20261113071011                                                           app=f3-dry-1
+deployment.apps/f3-live-0a   1/1     1            1           9h    app          kubeheal-registry:5000/kubeheal/victim-app@sha256:0058a4746bb493631537fa5de39ca21271e5a41e1b9d24aa4e5a268c90af841b   app=f3-live-0a
+
+NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE                   NOMINATED NODE   READINESS GATES
+pod/f3-dry-1-5d75cfb846-c78j2     1/1     Running   0          14s   10.42.0.220   k3d-kubeheal-agent-0   <none>           <none>
+pod/f3-live-0a-6668ff5775-gkj2n   1/1     Running   0          9h    10.42.0.209   k3d-kubeheal-agent-0   <none>           <none>
+
+NAME                                                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS      VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/f3-dry-1-data                                          Bound    pvc-b509bca4-b548-4158-99e4-881aa5c15572   64Mi       RWO            csi-hostpath-sc   <unset>                 15s   Filesystem
+persistentvolumeclaim/f3-live-0a-data                                        Bound    pvc-e2a396dc-fcba-4427-a707-822d2eeaf812   64Mi       RWO            csi-hostpath-sc   <unset>                 9h    Filesystem
+persistentvolumeclaim/f3-live-0a-data-restore-inc-20261119-162006-81f2c496   Bound    pvc-b49773e6-0d42-4c04-85ba-429f4ab29b2e   64Mi       RWO            csi-hostpath-sc   <unset>                 9h    Filesystem
+
+NAME                                                                                                                   READYTOUSE   SOURCEPVC                                              SOURCESNAPSHOTCONTENT   RESTORESIZE   SNAPSHOTCLASS            SNAPSHOTCONTENT                                    CREATIONTIME   AGE
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496                  true         f3-live-0a-data                                                                64Mi          csi-hostpath-snapclass   snapcontent-d3053d78-86ac-4979-a46b-9fc7575ce790   9h             9h
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-dry-1-data-1795139928                                          true         f3-dry-1-data                                                                  64Mi          csi-hostpath-snapclass   snapcontent-42aceea5-c1b5-4d2a-8454-73ad85129bb3   3s             3s
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-live-0a-data-1795105166                                        true         f3-live-0a-data                                                                64Mi          csi-hostpath-snapclass   snapcontent-08a5bad4-e9ac-4522-a955-1c4742d55d0c   9h             9h
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-live-0a-data-restore-inc-20261119-162006-81f2c496-1795106574   true         f3-live-0a-data-restore-inc-20261119-162006-81f2c496                           64Mi          csi-hostpath-snapclass   snapcontent-2630aa1a-c6bf-4601-8273-02360c15177c   9h             9h

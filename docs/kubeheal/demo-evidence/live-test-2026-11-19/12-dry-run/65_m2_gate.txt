@@ -1,0 +1,22 @@
+F7 M2 scripted run failed: WARNING:agents.common.killswitch:KILL SWITCH mode None -> test (configmap)
+INFO:agents.fusion_agent.agent:DECISION human_patch prod/victim-app score=1.19 :: Health incident. Automatic action blocked: prediction set is not exactly one label (health_set=['degraded', 'benign'], sec_set=['benign']); an automatic action needs a one-label set. Human approval required.
+Traceback (most recent call last):
+  File "<string>", line 56, in <module>
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<string>", line 50, in main
+NameError: name 'ctx' is not defined
+ERROR:asyncio:Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x7bd983493610>
+ERROR:asyncio:Unclosed connector
+connections: ['[(<aiohttp.client_proto.ResponseHandler object at 0x7bd964fb1550>, 44369.693420863)]']
+connector: <aiohttp.connector.TCPConnector object at 0x7bd97fd82750>
+command terminated with exit code 1
+

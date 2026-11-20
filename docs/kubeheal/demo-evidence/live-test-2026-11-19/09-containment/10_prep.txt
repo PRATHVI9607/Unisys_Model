@@ -1,0 +1,16 @@
+[2026-11-19T16:19:19Z] persistentvolumeclaim/f3-live-0a-data created
+[2026-11-19T16:19:19Z] deployment.apps/f3-live-0a created
+[2026-11-19T16:19:26Z] scratch pod f3-live-0a-569df998f5-85k2x uid 140ed96e-5ba9-43cd-b1dd-061c40fdc1b1
+[2026-11-19T16:19:26Z] volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-live-0a-data-1795105166 created
+[2026-11-19T16:19:29Z] snapshot kubeheal-roll-f3-live-0a-data-1795105166 readyToUse; creationTime 2026-11-19T16:19:26Z
+[2026-11-19T16:19:29Z] NAME                         READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                       SELECTOR
+deployment.apps/f3-live-0a   1/1     1            1           10s   app          kubeheal-registry:5000/kubeheal/victim-app:b20261113071011   app=f3-live-0a
+
+NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE                   NOMINATED NODE   READINESS GATES
+pod/f3-live-0a-569df998f5-85k2x   1/1     Running   0          11s   10.42.0.206   k3d-kubeheal-agent-0   <none>           <none>
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS      VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/f3-live-0a-data   Bound    pvc-e2a396dc-fcba-4427-a707-822d2eeaf812   64Mi       RWO            csi-hostpath-sc   <unset>                 12s   Filesystem
+
+NAME                                                                              READYTOUSE   SOURCEPVC         SOURCESNAPSHOTCONTENT   RESTORESIZE   SNAPSHOTCLASS            SNAPSHOTCONTENT                                    CREATIONTIME   AGE
+volumesnapshot.snapshot.storage.k8s.io/kubeheal-roll-f3-live-0a-data-1795105166   true         f3-live-0a-data                           64Mi          csi-hostpath-snapclass   snapcontent-08a5bad4-e9ac-4522-a955-1c4742d55d0c   4s             4s

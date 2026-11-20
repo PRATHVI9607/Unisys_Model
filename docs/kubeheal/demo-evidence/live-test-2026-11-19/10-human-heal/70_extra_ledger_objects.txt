@@ -1,0 +1,10 @@
+== inc-20261119-164413-fb94a74f
+1 16:44:13 detection {"namespace": "prod"}
+2 16:44:13 scores {}
+3 16:44:13 decision {"decision": "human_patch", "rationale": "Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.", "dry_run": false}
+4 16:44:13 approval_requested {"decision": "human_patch", "rationale": "Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval."}
+== snapshot-749fb883317a41139ed9e9218c8def47
+1 16:42:54 intent_create_rolling_snapshot {"namespace": "prod"}
+2 16:42:54 rolling_snapshot_created {"namespace": "prod", "pvc": "victim-data", "snapshot": "kubeheal-roll-victim-data-1795106574"}
+3 16:42:55 intent_create_rolling_snapshot {"namespace": "staging"}
+4 16:42:55 rolling_snapshot_created {"namespace": "staging", "pvc": "f3-live-0a-data-restore-inc-20261119-162006-81f2c496", "snapshot": "kubeheal-roll-f3-live-0a-data-restore-inc-20261119-162006-81f2c496-1795106574"}

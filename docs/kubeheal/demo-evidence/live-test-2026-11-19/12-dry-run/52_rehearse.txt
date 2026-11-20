@@ -1,0 +1,6 @@
+[2026-11-20T01:58:51Z] publishing scripted alert sec-f3-1795139931854-f3-dry-1 for staging/f3-dry-1-5d75cfb846-c78j2 (T0 1795139931577, risk 0.9500, set ["ransomware"], source model security-5.0.0-c6fa12d8)
+[2026-11-20T01:58:52Z] XADD id 1795139932092-0
+[2026-11-20T01:58:52Z] action stream: auto_contain incident=inc-20261120-015851-13c51976 outcome=queued_for_executor dry_run=true
+[2026-11-20T01:58:52Z] action stream: executed_contain incident=inc-20261120-015851-13c51976 outcome=DRY RUN: would have CONTAIN staging/f3-dry-1-5d75cfb846-c78j2 (request_freeze, forensic_snapshot, create_quarantine_policy, label_pod) dry_run=
+[2026-11-20T01:58:52Z] rehearsal ended: executed_contain dry run
+[2026-11-20T01:58:52Z] mode after rehearsal: test

@@ -1,0 +1,258 @@
+{
+  "context": "k3d-kubeheal",
+  "deployment": {
+    "field_managers": [
+      [
+        "OpenAPI-Generator",
+        "Update"
+      ],
+      [
+        "k3s",
+        "Update"
+      ],
+      [
+        "kubectl-client-side-apply",
+        "Update"
+      ],
+      [
+        "kubectl-patch",
+        "Update"
+      ]
+    ],
+    "generation": 25,
+    "labels": {
+      "app.kubernetes.io/name": "victim-app",
+      "kubeheal.io/watch": "true"
+    },
+    "name": "victim-app",
+    "replicas_spec": 1,
+    "replicas_status": {
+      "availableReplicas": 1,
+      "readyReplicas": 1,
+      "replicas": 1
+    },
+    "revision": "24",
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "victim-app"
+      }
+    },
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/name": "victim-app",
+          "kubeheal.io/scrape": "true"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "kubeheal-registry:5000/kubeheal/victim-app:b20261113071011",
+            "imagePullPolicy": "IfNotPresent",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "victim-app",
+            "ports": [
+              {
+                "containerPort": 8000,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 10001,
+              "runAsNonRoot": true,
+              "runAsUser": 10001
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "initContainers": [
+          {
+            "command": [
+              "python",
+              "/seed/seed.py"
+            ],
+            "image": "kubeheal-registry:5000/kubeheal/victim-app:b20261113071011",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "seed",
+            "resources": {},
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 10001,
+              "runAsNonRoot": true,
+              "runAsUser": 10001
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/seed",
+                "name": "seed"
+              }
+            ]
+          }
+        ],
+        "nodeSelector": {
+          "kubeheal-demo/storage": "true"
+        },
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "fsGroup": 10001
+        },
+        "terminationGracePeriodSeconds": 30,
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "victim-data"
+            }
+          },
+          {
+            "configMap": {
+              "defaultMode": 420,
+              "name": "victim-seed"
+            },
+            "name": "seed"
+          }
+        ]
+      }
+    }
+  },
+  "hpas": [],
+  "networkpolicies": [],
+  "pods": [
+    {
+      "name": "victim-app-794c946c47-4rpwt",
+      "owner": [
+        "victim-app-794c946c47"
+      ],
+      "phase": "Running",
+      "ready": true,
+      "resources": [
+        {
+          "limits": {
+            "cpu": "500m",
+            "memory": "256Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          }
+        }
+      ],
+      "restarts": 0
+    }
+  ],
+  "pvcs": [
+    "victim-data"
+  ],
+  "replicasets": [
+    {
+      "name": "victim-app-586dd49448",
+      "replicas": 0,
+      "revision": "5"
+    },
+    {
+      "name": "victim-app-5d45bbd97b",
+      "replicas": 0,
+      "revision": "6"
+    },
+    {
+      "name": "victim-app-6497dd645c",
+      "replicas": 0,
+      "revision": "2"
+    },
+    {
+      "name": "victim-app-768f9d8d9",
+      "replicas": 0,
+      "revision": "3"
+    },
+    {
+      "name": "victim-app-794c946c47",
+      "replicas": 1,
+      "revision": "24"
+    },
+    {
+      "name": "victim-app-7c8586cf67",
+      "replicas": 0,
+      "revision": "23"
+    },
+    {
+      "name": "victim-app-b4b79986f",
+      "replicas": 0,
+      "revision": "13"
+    },
+    {
+      "name": "victim-app-c7bbfbb69",
+      "replicas": 0,
+      "revision": "12"
+    }
+  ],
+  "services": [
+    "victim-app"
+  ]
+}

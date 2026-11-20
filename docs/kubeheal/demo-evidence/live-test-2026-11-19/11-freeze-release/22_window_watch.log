@@ -1,0 +1,6 @@
+WATCH START 2026-11-20T01:45:34Z key=kubeheal:snapfreeze:staging:f3-live-0a-data value_before='inc-20261119-162006-81f2c496' max_s=240
+{"status":"changed","mode":"enforce","changed":true,"actor":"admin:dashboard-admin","ledger_id":"mode-714fd5100e2343bd8682948cd0a393b5"}
+WINDOW OPEN mode=enforce 2026-11-20T01:45:34Z
+WATCH CLOSING reason=key_gone 2026-11-20T01:47:10Z
+{"status":"changed","mode":"test","changed":true,"actor":"admin:dashboard-admin","ledger_id":"mode-036f168c0ea140c0a86c402f458e0969"}
+WATCH END mode=test 2026-11-20T01:47:10Z

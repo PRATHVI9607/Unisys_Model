@@ -1,0 +1,16 @@
+== /data of restored pod
+clean_1.txt
+clean_2.txt
+clean_3.txt
+clean_4.txt
+clean_5.txt
+== entropy_checked
+"step":"entropy_checked"
+14 result {'outcome': 'contained'}
+34 entropy_checked {'clean': True, 'files_scanned': 5, 'high_entropy_files': 0, 'unreadable': 0, 'verdict': 'clean'}
+41 result {'outcome': 'restored'}
+entries: 42
+== freeze keys
+kubeheal:snapfreeze:staging:f3-dry-1-data
+== breaker
+1

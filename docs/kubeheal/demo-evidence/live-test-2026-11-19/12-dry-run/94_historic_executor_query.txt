@@ -1,0 +1,5 @@
+02:09:30 | thr30=49.642 num30=9.858 den30=19.858 thr1m=49.942
+02:09:47 (Executor before) | thr30=50.331 num30=9.982 den30=19.833 thr1m=54.868
+02:10:22 | thr30=83.819 num30=16.772 den30=20.010 thr1m=86.802
+series count at 02:09:47: 2
+[('victim-app-7c8586cf67-', None), ('victim-app-7c8586cf67-', 'victim-app')]

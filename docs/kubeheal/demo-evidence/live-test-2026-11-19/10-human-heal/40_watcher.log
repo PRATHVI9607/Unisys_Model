@@ -1,0 +1,4 @@
+WATCH START 2026-11-19T16:40:54Z incident=inc-20261119-162828-9ea56bc6 max_s=400
+WATCH CLOSING reason=result:executed_patch=rolled_back:window 1: cpu_throttle_percent worse: 43.220338983050844 > 0.0 2026-11-19T16:44:37Z
+{"status":"changed","mode":"test","changed":true,"actor":"admin:dashboard-admin","ledger_id":"mode-d413547fe5464272bc86b095190930dc"}
+WATCH END mode=test 2026-11-19T16:44:37Z

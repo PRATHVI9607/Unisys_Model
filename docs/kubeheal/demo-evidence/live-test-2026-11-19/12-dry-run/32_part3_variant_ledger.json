@@ -1,0 +1,238 @@
+[
+ {
+  "sequence": 1,
+  "step": "detection",
+  "timestamp": "2026-11-20T01:57:04.348698+00:00",
+  "payload": {
+   "deployment": "victim-app",
+   "health_event_id": "health-20261120-015702-292237-victim-app-54",
+   "namespace": "prod",
+   "pod": "",
+   "security_event_id": null,
+   "signals": [
+    "health"
+   ]
+  }
+ },
+ {
+  "sequence": 2,
+  "step": "scores",
+  "timestamp": "2026-11-20T01:57:04.355330+00:00",
+  "payload": {
+   "compound": false,
+   "correlation_reasons": [],
+   "correlation_score": 0.0,
+   "health": {
+    "health_label": "degradation",
+    "health_prediction_set": "[]",
+    "health_risk": "0.5956",
+    "health_uncertain": "true",
+    "model_scored": "true",
+    "model_version": "health-5.0.0-a374e498",
+    "top_factors_json": "[{\"feature\": \"cpu_throttle_mean\", \"value\": 0.4996818604701881, \"contribution\": 1.8672910871799737}, {\"feature\": \"latency_p99_mean_s\", \"value\": 0.16542748229671816, \"contribution\": 1.1877392103937967}, {\"feature\": \"cpu_limit_ratio\", \"value\": 0.1, \"contribution\": 1.051884016883226}, {\"feature\": \"cpu_request_ratio\", \"value\": 0.5, \"contribution\": 0.28951946553155045}, {\"feature\": \"latency_trend\", \"value\": -0.5340766989474763, \"contribution\": -0.23454646251383607}]",
+    "top_field": "template.spec.containers[0].resources.limits.cpu"
+   },
+   "security": {}
+  }
+ },
+ {
+  "sequence": 3,
+  "step": "decision",
+  "timestamp": "2026-11-20T01:57:04.362258+00:00",
+  "payload": {
+   "adjusted_score": 0.71472,
+   "attributions": {
+    "health_top_factors": [
+     {
+      "contribution": 1.8672910871799737,
+      "feature": "cpu_throttle_mean",
+      "value": 0.4996818604701881
+     },
+     {
+      "contribution": 1.1877392103937967,
+      "feature": "latency_p99_mean_s",
+      "value": 0.16542748229671816
+     },
+     {
+      "contribution": 1.051884016883226,
+      "feature": "cpu_limit_ratio",
+      "value": 0.1
+     },
+     {
+      "contribution": 0.28951946553155045,
+      "feature": "cpu_request_ratio",
+      "value": 0.5
+     },
+     {
+      "contribution": -0.23454646251383607,
+      "feature": "latency_trend",
+      "value": -0.5340766989474763
+     }
+    ],
+    "methods": {
+     "top_factors": "top_factors_json as published by the model services"
+    },
+    "security_top_factors": []
+   },
+   "causal_chain": [],
+   "compound": false,
+   "decision": "human_patch",
+   "dry_run": true,
+   "health_prediction_set": [],
+   "health_uncertain": "true",
+   "model_issues": [],
+   "models_ok": true,
+   "namespace_protected": false,
+   "namespace_tier": "prod",
+   "patch_fields": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "rationale": "Medium confidence. health_adj=0.71, sec_adj=0.54. Human approval.",
+   "rule_path": false,
+   "rule_reasons": [],
+   "sec_prediction_set": null,
+   "sec_uncertain": null,
+   "security_fresh": true,
+   "security_fresh_source": "hash",
+   "top_factors_json": {
+    "health": "[{\"feature\": \"cpu_throttle_mean\", \"value\": 0.4996818604701881, \"contribution\": 1.8672910871799737}, {\"feature\": \"latency_p99_mean_s\", \"value\": 0.16542748229671816, \"contribution\": 1.1877392103937967}, {\"feature\": \"cpu_limit_ratio\", \"value\": 0.1, \"contribution\": 1.051884016883226}, {\"feature\": \"cpu_request_ratio\", \"value\": 0.5, \"contribution\": 0.28951946553155045}, {\"feature\": \"latency_trend\", \"value\": -0.5340766989474763, \"contribution\": -0.23454646251383607}]",
+    "security": null
+   }
+  }
+ },
+ {
+  "sequence": 4,
+  "step": "approval_requested",
+  "timestamp": "2026-11-20T01:57:04.368662+00:00",
+  "payload": {
+   "decision": "human_patch",
+   "rationale": "Medium confidence. health_adj=0.71, sec_adj=0.54. Human approval.",
+   "status": "pending"
+  }
+ },
+ {
+  "sequence": 5,
+  "step": "dry_run_approved",
+  "timestamp": "2026-11-20T01:57:19.397515+00:00",
+  "payload": {
+   "action": "patch",
+   "approved_by": "admin:dashboard-admin",
+   "dry_run": true,
+   "exec_stream_id": "1795139839395-0",
+   "mode": "test",
+   "mode_readable": true,
+   "note": "dry run part 3 variant, test mode"
+  }
+ },
+ {
+  "sequence": 5,
+  "step": "request_accepted",
+  "timestamp": "2026-11-20T01:57:19.399590+00:00",
+  "payload": {
+   "action": "patch",
+   "containment_label": "",
+   "deployment": "victim-app",
+   "dry_run_requested": true,
+   "human_followup": false,
+   "namespace": "prod",
+   "patch_fields": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "pod": "",
+   "restore_after": false,
+   "rule_path": false,
+   "rule_reasons": []
+  }
+ },
+ {
+  "sequence": 6,
+  "step": "plan",
+  "timestamp": "2026-11-20T01:57:19.415204+00:00",
+  "payload": {
+   "candidates": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "drifted": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "field": "template.spec.containers[0].resources.limits.cpu",
+   "patch": [
+    {
+     "op": "test",
+     "path": "/spec/template/spec/containers/0/resources/limits/cpu",
+     "value": "50m"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/template/spec/containers/0/resources/limits/cpu",
+     "value": "500m"
+    },
+    {
+     "op": "test",
+     "path": "/spec/template/spec/containers/0/resources/requests/cpu",
+     "value": "50m"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/template/spec/containers/0/resources/requests/cpu",
+     "value": "100m"
+    },
+    {
+     "op": "test",
+     "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+     "value": "25%"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+     "value": 0
+    }
+   ],
+   "rule_path": false
+  }
+ },
+ {
+  "sequence": 7,
+  "step": "metrics_before",
+  "timestamp": "2026-11-20T01:57:19.431412+00:00",
+  "payload": {
+   "metrics": {
+    "cpu_throttle_percent": 16.517084192721974,
+    "http_p99_latency_ms": 407.0398327308804
+   }
+  }
+ },
+ {
+  "sequence": 8,
+  "step": "blocked",
+  "timestamp": "2026-11-20T01:57:19.438210+00:00",
+  "payload": {
+   "step": "patch_deployment"
+  }
+ },
+ {
+  "sequence": 9,
+  "step": "result",
+  "timestamp": "2026-11-20T01:57:19.448184+00:00",
+  "payload": {
+   "outcome": "DRY RUN: would have PATCH prod/victim-app (patch_deployment)"
+  }
+ },
+ {
+  "sequence": 10,
+  "step": "executor_result",
+  "timestamp": "2026-11-20T01:57:19.454926+00:00",
+  "payload": {
+   "action": "patch",
+   "approved_by": "admin:dashboard-admin",
+   "deployment": "victim-app",
+   "namespace": "prod",
+   "outcome": "DRY RUN: would have PATCH prod/victim-app (patch_deployment)",
+   "pod": ""
+  }
+ }
+]

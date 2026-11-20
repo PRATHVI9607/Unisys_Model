@@ -1,0 +1,20 @@
+KubeHeal preflight, context k3d-kubeheal, 2026-11-20T01:54:55Z
+Read-only: this script changes nothing.
+
+[PASS] 01 Docker daemon                   reachable, server version 29.6.2
+[PASS] 02 k3d cluster kubeheal            running, servers 1/1, agents 2/2
+[PASS] 03 Pods Running and Ready          31 pods, all Running and Ready or Completed
+[PASS] 04 Inference /readyz               kubeheal-inference-6cff96cc5c-c4hvl=200, kubeheal-inference-6cff96cc5c-kvph6=200
+[PASS] 05 Mode (kubeheal-mode)            mode = test
+[PASS] 06 Redis consumer groups           kubeheal.health.events/fusion pending 0 lag 0; kubeheal.security.events/fusion pending 0 lag 0; kubeheal.actions/fusion pending 0 lag 0; kubeheal.exec/executor pending 0 lag 0
+[PASS] 07 Circuit breakers                contain/dev 0 of 3; contain/prod 0 of 3; contain/staging 0 of 3; workload breaker keys 0 (limit 10 each)
+[WARN] 08 Pending approvals               count 1: inc-20261119-150321-a59739db
+       fix: resolve them in the dashboard (approve or reject) before the demo; this script does not change them
+[PASS] 09 Port-forwards                   dashboard http://localhost:8500/health -> 200; grafana http://localhost:3000/login -> 200
+[PASS] 10 Helm release kubeheal           deployed, revision 18
+[PASS] 11 No scratch objects              no Deployment or Service labelled kubeheal.io/scripted in dev, prod, staging
+[WARN] 12 Cluster lock                    CLUSTER_LOCK.md state is 'HELD', expected RELEASED
+       fix: ask the cluster owner to release the lock before the demo
+
+Summary: 10 pass, 2 warn, 0 fail
+READY

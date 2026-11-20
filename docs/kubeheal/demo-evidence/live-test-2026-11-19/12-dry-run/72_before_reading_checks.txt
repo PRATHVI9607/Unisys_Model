@@ -1,0 +1,12 @@
+cpu_throttle_percent     series=2 value=100.0
+http_p99_latency_ms      series=6 value=726.8055555555555
+READY: the before reading is real (throttle above 1 percent and a p99 series)
+02:03:53
+cpu_throttle_percent     series=2 value=100.0
+http_p99_latency_ms      series=6 value=743.6111111111112
+READY: the before reading is real (throttle above 1 percent and a p99 series)
+02:04:19
+cpu_throttle_percent     series=2 value=99.47916666666667
+http_p99_latency_ms      series=6 value=744.5833333333333
+READY: the before reading is real (throttle above 1 percent and a p99 series)
+02:04:44

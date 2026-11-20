@@ -1,0 +1,94 @@
+KubeHeal mode: test (Executor writes are blocked).
+prod/victim-app request=100m limit=500m image=kubeheal-registry:5000/kubeheal/victim-app:b20261113071011
+NAME                          READY   STATUS    RESTARTS   AGE   IP            NODE                   NOMINATED NODE   READINESS GATES
+victim-app-794c946c47-4rpwt   1/1     Running   0          9h    10.42.0.213   k3d-kubeheal-agent-0   <none>           <none>
+Latest Fusion action:
+1795106676381-0
+incident_id
+inc-20261119-162828-9ea56bc6
+action_type
+executed_patch
+target
+{"namespace": "prod", "deployment": "victim-app", "pod": ""}
+outcome
+rolled_back:window 1: cpu_throttle_percent worse: 43.220338983050844 > 0.0
+approved_by
+admin:dashboard-admin
+timestamp_ms
+1795106676381
+KubeHeal mode: test (Executor writes are blocked).
+Priming the victim metrics so each channel has live samples.
+sending traffic to prod/victim-app for 30s
+cpu_throttle_percent         series= 2 returned=yes sample=36.84210526315789
+cpu_usage_millicores         series= 1 returned=yes sample=235.93621540516475
+memory_rss_bytes             series= 1 returned=yes sample=72933376.0
+memory_working_set_bytes     series= 1 returned=yes sample=79564800.0
+memory_limit_bytes           series= 1 returned=yes sample=268435456.0
+cpu_limit_millicores         series= 1 returned=yes sample=500.0
+http_request_rate            series= 1 returned=yes sample=10.938628158844764
+http_error_rate              series= 1 returned=yes sample=1.7870036101083033
+http_p50_latency_ms          series= 6 returned=yes sample=185.46511627906975
+http_p99_latency_ms          series= 6 returned=yes sample=479.5833333333333
+http_p999_latency_ms         series= 6 returned=yes sample=497.95833333333337
+pod_restarts_total           series= 1 returned=yes sample=0.0
+network_receive_bytes        series= 1 returned=yes sample=7028.140554925829
+network_transmit_bytes       series= 1 returned=yes sample=6718.717658075008
+disk_io_bytes                series= 1 returned=yes sample=45.9927797833935
+15/15 queries returned data (2026-11-20 07:25)
+Injecting prod/victim-app CPU request=50m and limit=50m.
+deployment.apps/victim-app patched
+Latest Fusion action (mode is test; inspect the action type and rationale):
+1795139751772-0
+incident_id
+inc-20261120-015551-caa2e103
+action_type
+human_patch
+target
+{"namespace": "prod", "deployment": "victim-app", "pod": ""}
+confidence
+0.7181
+rationale
+Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.
+compound
+False
+nl_summary
+Health signal: label degradation, risk 0.60. top health factors cpu_throttle_mean, latency_p99_mean_s, cpu_limit_ratio.
+causal_chain
+[]
+outcome
+logged
+dry_run
+true
+timestamp_ms
+1795139751772
+Resetting victim CPU request and limit.
+deployment.apps/victim-app patched
+KubeHeal mode: test (Executor writes are blocked).
+prod/victim-app request=100m limit=500m image=kubeheal-registry:5000/kubeheal/victim-app:b20261113071011
+NAME                          READY   STATUS        RESTARTS   AGE   IP            NODE                   NOMINATED NODE   READINESS GATES
+victim-app-794c946c47-cfd2z   1/1     Running       0          4s    10.42.0.215   k3d-kubeheal-agent-0   <none>           <none>
+victim-app-7c8586cf67-z22pn   1/1     Terminating   0          30s   10.42.0.214   k3d-kubeheal-agent-0   <none>           <none>
+Latest Fusion action:
+1795139751772-0
+incident_id
+inc-20261120-015551-caa2e103
+action_type
+human_patch
+target
+{"namespace": "prod", "deployment": "victim-app", "pod": ""}
+confidence
+0.7181
+rationale
+Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.
+compound
+False
+nl_summary
+Health signal: label degradation, risk 0.60. top health factors cpu_throttle_mean, latency_p99_mean_s, cpu_limit_ratio.
+causal_chain
+[]
+outcome
+logged
+dry_run
+true
+timestamp_ms
+1795139751772

@@ -1,0 +1,1 @@
+43 snapshot_freeze_release_dry_run {"actor": "admin:dashboard-admin", "forced": false, "incident_closed": true, "mode": "test", "mode_readable": true, "note": "DRY RUN: would have released the freeze; nothing was removed", "pvcs": [{"namespace": "staging", "pvc": "f3-live-0a-data"}], "reason": "step 10 dry run in test mode, nothing should be removed"}

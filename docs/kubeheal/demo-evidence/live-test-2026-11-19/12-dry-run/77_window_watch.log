@@ -1,0 +1,8 @@
+WATCH START 2026-11-20T02:08:41Z incident=inc-20261120-020652-9396aa8e key=kubeheal:snapfreeze:staging:f3-dry-1-data max_s=360
+{"status":"changed","mode":"enforce","changed":true,"actor":"admin:dashboard-admin","ledger_id":"mode-67ff0a00e40e4687bce6741a0d23f888"}
+WINDOW OPEN mode=enforce 2026-11-20T02:08:41Z
+FREEZE KEY GONE 2026-11-20T02:09:57Z
+ACTION DONE result:executed_patch=patched_kept 2026-11-20T02:11:25Z
+WATCH CLOSING action=True key_gone=True 2026-11-20T02:11:25Z
+{"status":"changed","mode":"test","changed":true,"actor":"admin:dashboard-admin","ledger_id":"mode-3fd6f7046c2c4d5da2a3ee19e870c40f"}
+WATCH END mode=test 2026-11-20T02:11:26Z

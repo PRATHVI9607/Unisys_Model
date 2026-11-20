@@ -1,0 +1,4 @@
+step9 start 2026-11-19T16:19:18Z; name f3-live-0a; source event sec-20261119-144835-233742-victim-app-794c946c47-9mmcs
+rehearse (test mode) start 2026-11-19T16:19:36Z
+ENFORCE WINDOW (script) start 2026-11-19T16:20:00Z
+window script returned 2026-11-19T16:20:38Z; mode: test

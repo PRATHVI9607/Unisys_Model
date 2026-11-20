@@ -1,0 +1,3 @@
+canary start 02:12:20
+exit 1
+02:15:43

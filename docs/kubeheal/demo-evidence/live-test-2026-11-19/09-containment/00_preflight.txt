@@ -1,0 +1,16 @@
+## step 9 preflight 2026-11-19T16:18:42Z
+mode: test
+not-ready pods: 0
+grep: C:/Program Files/Git/app/agents/executor/freeze.py: No such file or directory
+command terminated with exit code 2
+executor sign_fields count: 
+grep: C:/Program Files/Git/app/agents/executor/restore_entropy.py: No such file or directory
+command terminated with exit code 2
+executor _parse_result_line count: 
+executor image: kubeheal-registry:5000/kubeheal/executor:b20261119190643 revision 11e4683f756788cc4cc3cb580e9fbc8e64068367
+breaker staging contain: 0 of 3 ; cbw keys: 0
+F3 source event key exists: 0
+staging objects now: No resources found in staging namespace.
+snapfreeze keys: 0
+lock file: CLUSTER LOCK RELEASED Claude Code 2026-11-19
+executor sign_fields: 2   _parse_result_line: 2

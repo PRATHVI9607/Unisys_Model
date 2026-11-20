@@ -37,7 +37,9 @@ PVC = f"{NAME}-data"
 RUN_LABEL = "kubeheal.io/f3-run"
 SNAP_CLASS = "csi-hostpath-snapclass"
 IMAGE_SRC = ("dev", "victim-app")                 # reuse the image already pulled from the cluster registry
-SOURCE_EVENT = "sec-20261112-135158-892771-victim-app-b4b79986f-rcfvq"     # real, model-scored, D-5 rerun
+# Real, model-scored D-5 event whose model fields are copied. The 2026-11-12 default has expired from Redis (22 h TTL),
+# so F3_SOURCE_EVENT selects a current one (2026-11-19 live test: sec-20261119-144835-233742-victim-app-794c946c47-9mmcs).
+SOURCE_EVENT = os.environ.get("F3_SOURCE_EVENT", "sec-20261112-135158-892771-victim-app-b4b79986f-rcfvq")
 STREAM_SEC, STREAM_ACTIONS, STREAM_EXEC, STREAM_ESC = ("kubeheal.security.events", "kubeheal.actions",
                                                        "kubeheal.exec", "kubeheal.escalations")
 WINDOW_MAX_S = 300           # hard bound on how long the chain is waited for inside the window

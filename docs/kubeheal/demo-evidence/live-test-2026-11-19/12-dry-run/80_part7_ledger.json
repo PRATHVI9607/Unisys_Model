@@ -1,0 +1,345 @@
+[
+ {
+  "sequence": 1,
+  "step": "detection",
+  "timestamp": "2026-11-20T02:06:52.388249+00:00",
+  "payload": {
+   "deployment": "victim-app",
+   "health_event_id": "health-20261120-020652-382233-victim-app-73",
+   "namespace": "prod",
+   "pod": "",
+   "security_event_id": null,
+   "signals": [
+    "health"
+   ]
+  }
+ },
+ {
+  "sequence": 2,
+  "step": "scores",
+  "timestamp": "2026-11-20T02:06:52.393504+00:00",
+  "payload": {
+   "compound": false,
+   "correlation_reasons": [],
+   "correlation_score": 0.0,
+   "health": {
+    "health_label": "degradation",
+    "health_prediction_set": "[\"degradation\"]",
+    "health_risk": "0.5991",
+    "health_uncertain": "false",
+    "model_scored": "true",
+    "model_version": "health-5.0.0-a374e498",
+    "top_factors_json": "[{\"feature\": \"cpu_throttle_mean\", \"value\": 0.9989179747699763, \"contribution\": 1.411659017474664}, {\"feature\": \"cpu_limit_ratio\", \"value\": 0.1, \"contribution\": 1.1442309513657143}, {\"feature\": \"latency_p99_mean_s\", \"value\": 0.6834030414578111, \"contribution\": 1.078166541744387}, {\"feature\": \"cpu_util_mean\", \"value\": 0.9179676947214809, \"contribution\": 0.5720687140739928}, {\"feature\": \"cpu_util_max\", \"value\": 0.998096257065925, \"contribution\": 0.5294033101648611}]",
+    "top_field": "template.spec.containers[0].resources.limits.cpu"
+   },
+   "security": {}
+  }
+ },
+ {
+  "sequence": 3,
+  "step": "decision",
+  "timestamp": "2026-11-20T02:06:52.398139+00:00",
+  "payload": {
+   "adjusted_score": 0.7189199999999999,
+   "attributions": {
+    "health_top_factors": [
+     {
+      "contribution": 1.411659017474664,
+      "feature": "cpu_throttle_mean",
+      "value": 0.9989179747699763
+     },
+     {
+      "contribution": 1.1442309513657143,
+      "feature": "cpu_limit_ratio",
+      "value": 0.1
+     },
+     {
+      "contribution": 1.078166541744387,
+      "feature": "latency_p99_mean_s",
+      "value": 0.6834030414578111
+     },
+     {
+      "contribution": 0.5720687140739928,
+      "feature": "cpu_util_mean",
+      "value": 0.9179676947214809
+     },
+     {
+      "contribution": 0.5294033101648611,
+      "feature": "cpu_util_max",
+      "value": 0.998096257065925
+     }
+    ],
+    "methods": {
+     "top_factors": "top_factors_json as published by the model services"
+    },
+    "security_top_factors": []
+   },
+   "causal_chain": [],
+   "compound": false,
+   "decision": "human_patch",
+   "dry_run": true,
+   "health_prediction_set": [
+    "degradation"
+   ],
+   "health_uncertain": "false",
+   "model_issues": [],
+   "models_ok": true,
+   "namespace_protected": false,
+   "namespace_tier": "prod",
+   "patch_fields": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "rationale": "Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.",
+   "rule_path": false,
+   "rule_reasons": [],
+   "sec_prediction_set": null,
+   "sec_uncertain": null,
+   "security_fresh": true,
+   "security_fresh_source": "hash",
+   "top_factors_json": {
+    "health": "[{\"feature\": \"cpu_throttle_mean\", \"value\": 0.9989179747699763, \"contribution\": 1.411659017474664}, {\"feature\": \"cpu_limit_ratio\", \"value\": 0.1, \"contribution\": 1.1442309513657143}, {\"feature\": \"latency_p99_mean_s\", \"value\": 0.6834030414578111, \"contribution\": 1.078166541744387}, {\"feature\": \"cpu_util_mean\", \"value\": 0.9179676947214809, \"contribution\": 0.5720687140739928}, {\"feature\": \"cpu_util_max\", \"value\": 0.998096257065925, \"contribution\": 0.5294033101648611}]",
+    "security": null
+   }
+  }
+ },
+ {
+  "sequence": 4,
+  "step": "approval_requested",
+  "timestamp": "2026-11-20T02:06:52.404150+00:00",
+  "payload": {
+   "decision": "human_patch",
+   "rationale": "Medium confidence. health_adj=0.72, sec_adj=0.54. Human approval.",
+   "status": "pending"
+  }
+ },
+ {
+  "sequence": 5,
+  "step": "approved",
+  "timestamp": "2026-11-20T02:09:47.430324+00:00",
+  "payload": {
+   "action": "patch",
+   "approved_by": "admin:dashboard-admin",
+   "dry_run": false,
+   "exec_stream_id": "1795140587428-0",
+   "mode": "enforce",
+   "mode_readable": true,
+   "note": null
+  }
+ },
+ {
+  "sequence": 5,
+  "step": "request_accepted",
+  "timestamp": "2026-11-20T02:09:47.431590+00:00",
+  "payload": {
+   "action": "patch",
+   "containment_label": "",
+   "deployment": "victim-app",
+   "dry_run_requested": false,
+   "human_followup": false,
+   "namespace": "prod",
+   "patch_fields": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "pod": "",
+   "restore_after": false,
+   "rule_path": false,
+   "rule_reasons": []
+  }
+ },
+ {
+  "sequence": 6,
+  "step": "plan",
+  "timestamp": "2026-11-20T02:09:47.446729+00:00",
+  "payload": {
+   "candidates": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "drifted": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ],
+   "field": "template.spec.containers[0].resources.limits.cpu",
+   "patch": [
+    {
+     "op": "test",
+     "path": "/spec/template/spec/containers/0/resources/limits/cpu",
+     "value": "50m"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/template/spec/containers/0/resources/limits/cpu",
+     "value": "500m"
+    },
+    {
+     "op": "test",
+     "path": "/spec/template/spec/containers/0/resources/requests/cpu",
+     "value": "50m"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/template/spec/containers/0/resources/requests/cpu",
+     "value": "100m"
+    },
+    {
+     "op": "test",
+     "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+     "value": "25%"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+     "value": 0
+    }
+   ],
+   "rule_path": false
+  }
+ },
+ {
+  "sequence": 7,
+  "step": "metrics_before",
+  "timestamp": "2026-11-20T02:09:47.460885+00:00",
+  "payload": {
+   "metrics": {
+    "cpu_throttle_percent": null,
+    "http_p99_latency_ms": 988.947368421052
+   }
+  }
+ },
+ {
+  "sequence": 8,
+  "step": "rollback_point_saved",
+  "timestamp": "2026-11-20T02:09:47.467291+00:00",
+  "payload": {
+   "rollback": [
+    {
+     "op": "replace",
+     "path": "/spec/strategy/rollingUpdate/maxUnavailable",
+     "value": "25%"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/template/spec/containers/0/resources/limits/cpu",
+     "value": "50m"
+    },
+    {
+     "op": "replace",
+     "path": "/spec/template/spec/containers/0/resources/requests/cpu",
+     "value": "50m"
+    }
+   ]
+  }
+ },
+ {
+  "sequence": 9,
+  "step": "intent_patch_deployment",
+  "timestamp": "2026-11-20T02:09:47.472520+00:00",
+  "payload": {
+   "class": "corrective",
+   "namespace": "prod",
+   "phase": "about_to_do",
+   "step": "patch_deployment"
+  }
+ },
+ {
+  "sequence": 10,
+  "step": "patched",
+  "timestamp": "2026-11-20T02:09:47.486401+00:00",
+  "payload": {
+   "drifted": [
+    "template.spec.containers[0].resources.limits.cpu",
+    "template.spec.containers[0].resources.requests.cpu"
+   ]
+  }
+ },
+ {
+  "sequence": 11,
+  "step": "canary_window",
+  "timestamp": "2026-11-20T02:10:22.906907+00:00",
+  "payload": {
+   "improved": true,
+   "metrics": {
+    "cpu_throttle_percent": 82.77777777777779,
+    "http_p99_latency_ms": 494.4485294117646
+   },
+   "why": "",
+   "window": 1
+  }
+ },
+ {
+  "sequence": 12,
+  "step": "canary_window",
+  "timestamp": "2026-11-20T02:10:53.128168+00:00",
+  "payload": {
+   "improved": true,
+   "metrics": {
+    "cpu_throttle_percent": 75.77736239396596,
+    "http_p99_latency_ms": 549.5833333333358
+   },
+   "why": "",
+   "window": 2
+  }
+ },
+ {
+  "sequence": 13,
+  "step": "canary_window",
+  "timestamp": "2026-11-20T02:11:23.351919+00:00",
+  "payload": {
+   "improved": true,
+   "metrics": {
+    "cpu_throttle_percent": 62.48435088458003,
+    "http_p99_latency_ms": 704.5312500000005
+   },
+   "why": "",
+   "window": 3
+  }
+ },
+ {
+  "sequence": 14,
+  "step": "intent_restore_strategy",
+  "timestamp": "2026-11-20T02:11:23.373738+00:00",
+  "payload": {
+   "class": "protective",
+   "namespace": "prod",
+   "phase": "about_to_do",
+   "step": "restore_strategy"
+  }
+ },
+ {
+  "sequence": 15,
+  "step": "strategy_restored",
+  "timestamp": "2026-11-20T02:11:23.408963+00:00",
+  "payload": {}
+ },
+ {
+  "sequence": 16,
+  "step": "kept",
+  "timestamp": "2026-11-20T02:11:23.424706+00:00",
+  "payload": {
+   "windows": 3
+  }
+ },
+ {
+  "sequence": 17,
+  "step": "result",
+  "timestamp": "2026-11-20T02:11:23.444912+00:00",
+  "payload": {
+   "outcome": "patched_kept"
+  }
+ },
+ {
+  "sequence": 18,
+  "step": "executor_result",
+  "timestamp": "2026-11-20T02:11:23.461023+00:00",
+  "payload": {
+   "action": "patch",
+   "approved_by": "admin:dashboard-admin",
+   "deployment": "victim-app",
+   "namespace": "prod",
+   "outcome": "patched_kept",
+   "pod": ""
+  }
+ }
+]
