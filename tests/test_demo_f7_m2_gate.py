@@ -76,3 +76,27 @@ def test_runner_pairs_the_event_with_a_scripted_calm_security_response():
 def test_incident_id_is_derived_from_the_security_event_when_one_is_supplied():
     src = SCRIPT.read_text(encoding="utf-8")
     assert "inc=derive_incident_id(s)" in src and "inc=derive_incident_id(h)" not in src
+
+
+def test_remote_script_has_no_undefined_names():
+    """Regression: a comment once swallowed the `ctx = ...` line, so the first live run died with NameError."""
+    import ast
+    import builtins
+    source = SCRIPT.read_text(encoding="utf-8")
+    remote = ast.literal_eval(next(n.value for n in ast.parse(source).body
+                                   if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "REMOTE"))
+    tree = ast.parse(remote)
+    defined = set(dir(builtins))
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            defined.update((a.asname or a.name).split(".")[0] for a in node.names)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            defined.add(node.name)
+            if not isinstance(node, ast.ClassDef):
+                defined.update(a.arg for a in node.args.args + node.args.kwonlyargs)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            defined.add(node.id)
+        elif isinstance(node, ast.arg):
+            defined.add(node.arg)
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    assert used - defined == set()

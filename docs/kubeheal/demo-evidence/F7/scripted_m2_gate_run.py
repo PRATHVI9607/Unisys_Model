@@ -64,7 +64,8 @@ async def main():
        "sec_risk":"0.10","sec_prediction_set":"[\"benign\"]","sec_uncertain":"false","syscall_source":"scripted",
        "window_start_ms":str(now-1000),"window_end_ms":str(now),"pod_uid":"scripted-f7-m2-gate-uid-"+rid}
     await a._decide(ns+":"+workload,h,s)
-    inc=derive_incident_id(s)   # with a Security event Fusion derives the id from it; ctx=await a.redis.hgetall(a._ctx_key(inc))
+    inc=derive_incident_id(s)   # with a Security event Fusion derives the id from it
+    ctx=await a.redis.hgetall(a._ctx_key(inc))
     fa.make_decision=real
     inp=captured[-1]
     def show(o):
