@@ -4,8 +4,8 @@ Scratch Deployment `staging/f3-live-0a` (PVC-backed, run label `kubeheal.io/f3-r
 
 ## The question asked: are high-entropy files written to the pod volume before the restore?
 **Yes.** The run is a simulated attack followed by a real recovery, not only a snapshot restore:
-1. `prep` (test mode) writes 5 clean files (`clean_1.txt` to `clean_5.txt`) into the scratch PVC and takes the rolling snapshot `kubeheal-roll-f3-live-0a-data-1795105166` at 16:19:26Z. This is the pre-T0 snapshot.
-2. At T0 (16:20:06Z, inside the enforce window) the script writes **8 high-entropy files, 32768 bytes each from `/dev/urandom` (`doc_1.locked` to `doc_8.locked`), plus a ransom note (`README_RANSOM.txt`)** into `/data` of the running pod (listing in `40_enforce_window.txt`). It then publishes the scripted alert.
+1. `prep` (test mode) writes 5 clean files (clean_1.txt to clean_5.txt) into the scratch PVC and takes the rolling snapshot `kubeheal-roll-f3-live-0a-data-1795105166` at 16:19:26Z. This is the pre-T0 snapshot.
+2. At T0 (16:20:06Z, inside the enforce window) the script writes **8 high-entropy files, 32768 bytes each from `/dev/urandom` (`doc_1.locked` to `doc_8.locked`), plus a ransom note (README_RANSOM.txt)** into `/data` of the running pod (listing in `40_enforce_window.txt`). It then publishes the scripted alert.
 3. The Executor's restore creates a NEW PVC from the pre-T0 rolling snapshot (`f3-live-0a-data-restore-inc-20261119-162006-81f2c496`), repoints the Deployment to it and pins the image. The restored volume holds only the 5 clean files (`60_state_after_window.txt`). The original PVC (which received the encrypted files) is kept, together with a forensic snapshot taken after T0 (`kubeheal-forensic-f3-live-0a-data-inc-20261119-162006-81f2c496`).
 So the pod volume really does receive high-entropy files before the restore, and the recovery is from the snapshot taken before T0. The attack itself is simulated by the script (random bytes, not real ransomware).
 
@@ -29,10 +29,10 @@ Enforce window: 16:20:01Z to 16:20:38Z (37 s).
 |---|---|---|---|
 | Ledger order | freeze, forensic snapshot, quarantine, label, contained, restore (scale to 0, restored PVC, repoint, scale back), entropy check, lift quarantine, `restored` | 42 ledger entries in exactly that order (`50_ledger_window.jsonl`): `freeze_confirmed` (`mode_seen: enforce`, cgroup `kubepods/burstable/pod140ed96e-...`), `rolling_snapshots_frozen`, `forensic_snapshot_created`, `quarantine_policy_created`, `pod_labelled`, `result: contained`, `restore_requested`, `scaled_to_zero`, `restored_pvc_created` from the pre-T0 snapshot, `repointed_and_pinned`, `scaled_back`, `entropy_checked`, `quarantine_labels_removed`, `quarantine_lifted`, `result: restored` | PASS |
 | Entropy rescan | restored volume clean | `entropy_checked`: `clean: true`, 5 files scanned, 0 high-entropy, 0 unreadable, verdict `clean` | PASS |
-| Restored volume | only the clean files | `/data` of the restored pod lists only `clean_1.txt` to `clean_5.txt`; no `.locked` file and no ransom note | PASS |
+| Restored volume | only the clean files | `/data` of the restored pod lists only clean_1.txt to clean_5.txt; no `.locked` file and no ransom note | PASS |
 | Quarantine | lifted | no quarantine label on the restored pod; no NetworkPolicy left in staging | PASS |
 | Kill switch | test before and after, no write in test | rehearsal wrote nothing (dry run); mode `test` before and after the window (read back), dead-man observed it | PASS |
-| Consistency with 2026-11-13 evidence | same chain | same 42-entry chain and order as `F3/81_attempt3_ledger.jsonl` and `F3/99_demo_image_victim_ledger_2026-11-13.jsonl` (counts as stated in `DEMO_RUNBOOK.md`); no contradiction | PASS |
+| Consistency with 2026-11-13 evidence | same chain | same 42-entry chain and order as `F3/81_attempt3_ledger.jsonl` and `F3/99_demo_image_victim_ledger_2026-11-13.jsonl` (counts as stated in `docs/kubeheal/DEMO_RUNBOOK.md`); no contradiction | PASS |
 
 **Verdict: PASS.**
 

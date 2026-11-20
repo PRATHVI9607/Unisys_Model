@@ -1,0 +1,5 @@
+incidents listed: 144
+keys of one: ['incident_id', 'status', 'steps']
+created 2026-11-19 or 2026-11-20: 73 {'rejected': 40, 'none': 30, 'approved': 2, 'pending': 1}
+decisions: {'?': 73}
+pending approvals now: ['inc-20261119-150321-a59739db']

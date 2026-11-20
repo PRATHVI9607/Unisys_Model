@@ -1,0 +1,30 @@
+NAME                                  RESTARTS   STARTED                LASTREASON   LASTEXIT
+executor-6f799bdf85-qz4ww             0          2026-11-19T13:37:42Z   <none>       <none>
+fusion-agent-7c8898cb55-2qfsf         0          2026-11-19T13:37:43Z   <none>       <none>
+fusion-agent-7c8898cb55-jzlcf         0          2026-11-19T13:37:42Z   <none>       <none>
+health-agent-5ff87bd94f-qkcgt         0          2026-11-19T13:37:42Z   <none>       <none>
+kubeheal-dashboard-848cf8c654-tkbbq   0          2026-11-19T13:37:42Z   <none>       <none>
+kubeheal-inference-6cff96cc5c-c4hvl   0          2026-11-19T13:37:48Z   <none>       <none>
+kubeheal-inference-6cff96cc5c-kvph6   0          2026-11-19T13:37:42Z   <none>       <none>
+minio-bootstrap-466jp                 1          2026-11-19T13:37:59Z   <none>       <none>
+minio-c7999f4cb-57k88                 1          2026-11-12T18:03:05Z   Unknown      255
+redis-0                               1          2026-11-12T18:03:05Z   Unknown      255
+security-agent-9rtbs                  0          2026-11-20T02:34:41Z   <none>       <none>
+security-agent-nnwsg                  0          2026-11-20T02:34:39Z   <none>       <none>
+security-agent-znqfq                  0          2026-11-20T02:34:40Z   <none>       <none>
+== events
+10m         Normal    SuccessfulCreate    daemonset/security-agent                                      Created pod: security-agent-znqfq
+10m         Normal    SuccessfulDelete    daemonset/security-agent                                      Deleted pod: security-agent-bfxkw
+10m         Normal    Created             pod/security-agent-nnwsg                                      Container created
+10m         Normal    Created             pod/security-agent-znqfq                                      Container created
+10m         Normal    Started             pod/security-agent-znqfq                                      Container started
+10m         Normal    Pulled              pod/security-agent-znqfq                                      Container image "kubeheal-registry:5000/kubeheal/security-agent:b20261119190643" already present
+10m         Normal    Killing             pod/security-agent-8f25b                                      Stopping container agent
+10m         Normal    SuccessfulDelete    daemonset/security-agent                                      Deleted pod: security-agent-8f25b
+10m         Normal    SuccessfulCreate    daemonset/security-agent                                      Created pod: security-agent-9rtbs
+10m         Normal    Started             pod/security-agent-9rtbs                                      Container started
+10m         Normal    Created             pod/security-agent-9rtbs                                      Container created
+10m         Normal    Pulled              pod/security-agent-9rtbs                                      Container image "kubeheal-registry:5000/kubeheal/security-agent:b20261119190643" already present
+== earlier notes on the restarts
+docs/kubeheal/demo-evidence/live-test-2026-11-19/00-preflight/32_post_upgrade_preflight.txt:24:## restarts in kubeheal
+docs/kubeheal/demo-evidence/live-test-2026-11-19/00-preflight/32_post_upgrade_preflight.txt:25:total restarts: 3

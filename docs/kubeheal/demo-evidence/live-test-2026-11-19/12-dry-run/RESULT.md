@@ -1,4 +1,4 @@
-# Dry run of DEMO_SCRIPT.md, 2026-11-20 (parts 2 to 7; part 8 pending), k3d-kubeheal
+# Dry run of DEMO_SCRIPT.md, 2026-11-20 (parts 2 to 8), k3d-kubeheal
 
 Run by Claude Code with the owner clicking in part 7. Times UTC. Every enforce window had the independent dead-man armed and mode was read back as `test` afterwards (parts 5, 7 and the scripted canary).
 
@@ -12,6 +12,6 @@ Run by Claude Code with the owner clicking in part 7. Times UTC. Every enforce w
 | 7a Drift heal with approval | LIVE-OK, kept, with a caveat | `70_` to `82_` | traffic started first (check `72_`, `74_`: throttle about 100%, p99 about 790 ms by my own query). Owner approved `inc-20261120-020652-9396aa8e` in the enforce window 02:08:41Z to 02:11:26Z; Executor ledger: `plan`, `metrics_before`, `patched`, 3 `canary_window`, `kept`, `patched_kept` (`80_part7_ledger.json`). Caveat: the Executor's own `metrics_before` had `cpu_throttle_percent: None` (only p99 988.9 ms was present), so the kept verdict rested on p99 (before 988.9; windows 494.4, 549.6, 704.5 ms) and not on throttling. A replay of the Executor's own throttle query at that time returns 50.3 percent (`94_`), so the missing value is not explained (FINDINGS 34). Spec afterwards 100m/500m. |
 | 7b Release snapshot freeze (same window) | LIVE-OK | `81_` | ledger `snapshot_freeze_released` seq 43 on `inc-20261120-015914-0602e9ed`, actor admin, mode enforce, reason given by the owner; key gone 02:09:57Z; incident shows no held freeze |
 | 7c Scripted p99 rollback (`F10/scripted_canary_run.py`) | **FAILED, differs from 2026-11-13** | `90_` to `96_` | the first case (dev scratch heal) was rolled back in window 2: `rolled_back:window 2: cpu_throttle_percent missing after patch`, so the script raised before it reached the p99 rollback case. Window 02:13:53Z to 02:15:42Z, mode test, dead-man END `mode_returned_to_test`. The same run on 2026-11-13 was kept after three windows. Probes afterwards (`92_`, `96_`) found nothing wrong at idle: scrape interval 5 s, the Executor's own metric source returns values. Cause open. |
-| 8 HPA load | not run yet | | |
+| 8 HPA load | LIVE-OK | `../13-hpa-load/RESULT.md` | 99,874 of 99,874 checks, HPA 2 to 8 to 2, about 7 minutes (the script finished before its 330 s scale-down wait ended); Grafana panel screenshot taken through the header-injecting proxy |
 
-Leftovers from this dry run (all created today, for `reset_demo.ps1`): dev/prod `f10-scripted-*-7dcb717d` Deployments and Services, staging `f3-dry-1` and `f3-live-0a` objects. No snapfreeze key is held (both released through the dashboard).
+Leftovers from this dry run (all created today, for `docs/kubeheal/demo/reset_demo.ps1`): dev/prod `f10-scripted-*-7dcb717d` Deployments and Services, staging `f3-dry-1` and `f3-live-0a` objects. No snapfreeze key is held (both released through the dashboard).

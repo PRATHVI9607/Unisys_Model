@@ -1,0 +1,102 @@
+== nodes (kubectl)
+NAME                    KERNEL                              OS                 RUNTIME                   ARCH
+k3d-kubeheal-agent-0    6.18.33.2-microsoft-standard-WSL2   K3s v1.35.5+k3s1   containerd://2.2.3-k3s1   amd64
+k3d-kubeheal-agent-1    6.18.33.2-microsoft-standard-WSL2   K3s v1.35.5+k3s1   containerd://2.2.3-k3s1   amd64
+k3d-kubeheal-server-0   6.18.33.2-microsoft-standard-WSL2   K3s v1.35.5+k3s1   containerd://2.2.3-k3s1   amd64
+== k3d-kubeheal-serverlb
+6.18.33.2-microsoft-standard-WSL2
+btf vmlinux:
+-r--r--r--    1 root     root       6677359 Nov 20 02:44 /sys/kernel/btf/vmlinux
+btf dir:
+ac
+autofs4
+battery
+bpf fs:
+/sys/fs/bpf
+0
+unprivileged_bpf_disabled:
+2
+config.gz:
+-r--r--r--    1 root     root         50653 Nov 20 02:44 /proc/config.gz
+modules dir:
+ls: /lib/modules: No such file or directory
+headers:
+ls: /usr/src: No such file or directory
+tracefs/debugfs:
+/sys/kernel/debug
+/sys/kernel/tracing
+cap bounding:
+CapBnd:	000001ffffffffff
+== k3d-kubeheal-agent-1
+6.18.33.2-microsoft-standard-WSL2
+btf vmlinux:
+-r--r--r-- 1 root root 6677359 Nov 20 02:44 /sys/kernel/btf/vmlinux
+btf dir:
+ac
+autofs4
+battery
+bpf fs:
+/sys/fs/bpf
+0
+unprivileged_bpf_disabled:
+2
+config.gz:
+-r--r--r-- 1 root root 50653 Nov 20 02:44 /proc/config.gz
+modules dir:
+headers:
+ls: cannot access '/usr/src': No such file or directory
+tracefs/debugfs:
+/sys/kernel/debug
+/sys/kernel/tracing
+cap bounding:
+CapBnd:	000001ffffffffff
+== k3d-kubeheal-agent-0
+6.18.33.2-microsoft-standard-WSL2
+btf vmlinux:
+-r--r--r-- 1 root root 6677359 Nov 20 02:44 /sys/kernel/btf/vmlinux
+btf dir:
+ac
+autofs4
+battery
+bpf fs:
+/sys/fs/bpf
+0
+unprivileged_bpf_disabled:
+2
+config.gz:
+-r--r--r-- 1 root root 50653 Nov 20 02:44 /proc/config.gz
+modules dir:
+headers:
+ls: cannot access '/usr/src': No such file or directory
+tracefs/debugfs:
+/sys/kernel/debug
+/sys/kernel/tracing
+cap bounding:
+CapBnd:	000001ffffffffff
+== k3d-kubeheal-server-0
+6.18.33.2-microsoft-standard-WSL2
+btf vmlinux:
+-r--r--r-- 1 root root 6677359 Nov 20 02:44 /sys/kernel/btf/vmlinux
+btf dir:
+ac
+autofs4
+battery
+bpf fs:
+/sys/fs/bpf
+0
+unprivileged_bpf_disabled:
+2
+config.gz:
+-r--r--r-- 1 root root 50653 Nov 20 02:44 /proc/config.gz
+modules dir:
+headers:
+ls: cannot access '/usr/src': No such file or directory
+tracefs/debugfs:
+/sys/kernel/debug
+/sys/kernel/tracing
+cap bounding:
+CapBnd:	000001ffffffffff
+== docker info kernel
+6.18.33.2-microsoft-standard-WSL2 Docker Desktop x86_64
+== falco present?
+0

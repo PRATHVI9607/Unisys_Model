@@ -1,0 +1,24 @@
+== kernel config on k3d-kubeheal-agent-0 (from /proc/config.gz)
+CONFIG_BPF=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_BPF_JIT=y
+CONFIG_BPF_LSM=y
+CONFIG_CGROUPS=y
+CONFIG_KALLSYMS=y
+CONFIG_PERF_EVENTS=y
+CONFIG_TRACEPOINTS=y
+CONFIG_KPROBES=y
+CONFIG_UPROBES=y
+CONFIG_MODULES=y
+CONFIG_SECURITY=y
+CONFIG_DEBUG_INFO_BTF=y
+CONFIG_DEBUG_INFO_BTF_MODULES=y
+CONFIG_FTRACE=y
+CONFIG_FUNCTION_TRACER=y
+CONFIG_BPF_EVENTS=y
+== existing privileged pods can see btf? (security-agent pod, read-only ls)
+-r--r--r-- 1 root root 6677359 Nov 20 02:44 //sys/kernel/btf/vmlinux
+//sys/fs/bpf
+1
+== how the security agent is deployed (privileged? hostPID?)
+true {"allowPrivilegeEscalation":false,"capabilities":{"add":["SYS_PTRACE","DAC_READ_SEARCH"],"drop":["ALL"]},"privileged":false,"readOnlyRootFilesystem":true,"runAsUser":0}

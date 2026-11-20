@@ -1,0 +1,26 @@
+[08:17:05] demo.ps1 part 8, context k3d-kubeheal
+[08:17:05] Kill switch reads test (dry run): nothing can be written to the cluster by KubeHeal until we say so.
+[08:17:05] Part 8: HPA load test on the scoring tier (synthetic load, test mode, about 7 to 12 minutes in total). Start it, narrate the load stage, show the scale-down when it arrives.
+[08:17:05] CLICK NOW (optional, while it runs): open Grafana http://localhost:3000, KubeHeal Overview, panel "Available KubeHeal replicas".
+Waiting for HPA baseline current=2 desired=2:
+HPA baseline confirmed.
+HPA before load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+HPA during load:
+time="2026-11-20T02:47:14Z" level=info msg="WARM-UP START: 5s network settling delay, then 5 sequential inference requests before the measured VU stage" source=console
+time="2026-11-20T02:47:19Z" level=info msg="WARM-UP COMPLETE: 5/5 returned 200; all requests remain in aggregate k6 metrics" source=console
+       ✓ warm-up inference returned 200
+   ✓ checks.........................: 100.00% 114967 out of 114967
+     http_req_duration..............: avg=25.12ms min=2.09ms med=23.66ms max=235.01ms p(90)=32.57ms p(95)=37.91ms
+     http_req_failed................: 0.00%   0 out of 114967
+HPA immediately after load:
+[08:24:14] Checks passed: 114967 of 114967; failed requests: 0.00 percent; HPA peak desired replicas: 8; last reading: current 2.
+PART 8: PASS
