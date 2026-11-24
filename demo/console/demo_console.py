@@ -160,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, 'Forbidden', 'text/plain')
         if self.path == '/':
             return self.send(200, (Path(__file__).with_name('demo_console.html')).read_bytes(), 'text/html; charset=utf-8')
+        if self.path == '/theme.css':
+            return self.send(200, (ROOT / 'dashboard/static/theme.css').read_bytes(), 'text/css; charset=utf-8')
         if self.path == '/api/status':
             with lock:
                 snapshot = dict(state)

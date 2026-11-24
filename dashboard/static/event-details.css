@@ -71,6 +71,9 @@
 }
 .modal-title { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; color: var(--ink); }
 .modal-event-id { font-family: var(--mono); font-size: 12px; color: var(--clay-deep); }
+.modal-title { min-width:0; flex-wrap:wrap; }
+.modal-event-id { overflow-wrap:anywhere; }
+.modal-close:focus-visible, .modal-tab-button:focus-visible { outline:3px solid #884023; outline-offset:-3px; }
 
 .modal-close {
     background: none; border: none; color: var(--ink-faint);
@@ -241,7 +244,7 @@
     .modal-title { font-size: 15px; }
 }
 @media (max-width: 480px) {
-    .modal-dialog { width: 98%; max-height: 95vh; }
+    .modal-dialog { width: calc(100% - 24px); max-height: 90vh; }
     .modal-header, .modal-content { padding: 12px; }
     .comparison-box, .remediation-box { padding: 12px; }
 }

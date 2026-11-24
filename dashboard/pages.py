@@ -37,7 +37,9 @@ def _na(value: Any, fmt: str = "{}") -> str:
 
 def _layout(title: str, body: str) -> str:
     with open(_LAYOUT, encoding="utf-8") as fh:
-        return Template(fh.read()).safe_substitute(title=esc(title), body=body)
+        return Template(fh.read()).safe_substitute(title=esc(title), body=body,
+            incidents_current='aria-current="page"' if title == "Approvals" or title.startswith("Incident ") else '',
+            baselines_current='aria-current="page"' if title == "Baseline candidates" else '')
 
 
 def _pct(value: float, maximum: float) -> float:
