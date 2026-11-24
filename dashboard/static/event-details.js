@@ -280,7 +280,7 @@ class EventDetailsModal {
         html += `
             <div class="summary-item">
                 <div class="summary-label">Timestamp</div>
-                <div class="summary-value timestamp">${this.formatDateTime(eventData.timestamp)}</div>
+                <div class="summary-value timestamp">${this.formatDateTime(eventData.timestamp == null || eventData.timestamp === '' ? eventData.timestamp_ms : eventData.timestamp)}</div>
             </div>
         `;
 
@@ -738,20 +738,8 @@ class EventDetailsModal {
      * @param {string} isoString - ISO datetime string
      * @returns {string} Formatted datetime
      */
-    formatDateTime(isoString) {
-        try {
-            const date = new Date(isoString);
-            return date.toLocaleString('en-US', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-        } catch {
-            return 'Invalid date';
-        }
+    formatDateTime(value) {
+        return KubeHealTime.format(value, true);
     }
 
     /**

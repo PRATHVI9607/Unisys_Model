@@ -288,6 +288,7 @@
         </section>
     </div>
 
+    <script src="/static/event-time.js"></script>
     <script>
         let ws = null, reconnectAttempts = 0;
         const maxReconnectAttempts = 10;
@@ -302,10 +303,7 @@
         const pct = s => `${Math.round((s || 0) * 100)}%`;
         const riskClass = s => s > 0.7 ? 'high' : s > 0.4 ? 'medium' : 'low';
         const prettyLabel = l => esc(String(l || '').replace(/_/g, ' '));
-        function fmtTime(iso) {
-            try { return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-            catch { return '--:--:--'; }
-        }
+        function fmtTime(value) { return KubeHealTime.format(value, false); }
         function targetText(t) {
             if (!t) return 'unknown';
             const ns = t.namespace || t.ns || '';
@@ -330,7 +328,7 @@
                         <div class="target">${targetText(ev.target)}</div>
                         <div class="meta">
                             <span class="tag">${prettyLabel(label)}</span>
-                            <span class="time">${fmtTime(ev.timestamp)}</span>
+                            <span class="time">${fmtTime(ev.timestamp == null || ev.timestamp === '' ? ev.timestamp_ms : ev.timestamp)}</span>
                         </div>
                     </div>
                     <div class="right">
