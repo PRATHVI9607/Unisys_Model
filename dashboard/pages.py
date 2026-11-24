@@ -254,6 +254,8 @@ def _dry_runs(rows: List[Dict[str, Any]]) -> str:
 
 def _actions(incident_id: str, status: str, dry_runs: Optional[List[Dict[str, Any]]] = None) -> str:
     history = _dry_runs(dry_runs or [])
+    if status == "unavailable":
+        return f'<p>Approval status: <strong>unavailable</strong></p>{history}'
     if status != "pending":
         return f'<p>Approval status: <strong>{esc(status)}</strong></p>{history}'
     return (f'<p>Approval status: <strong>pending</strong></p>{history}'
@@ -294,12 +296,10 @@ def _incident_status_summary(inc: Dict[str, Any]) -> str:
     else:
         approval = {"approved": "Approved", "rejected": "Rejected", "none": "No approval requested"}.get(
             status, "Approval status unavailable")
-    if not inc.get("ledger_readable", False):
-        approval = "Approval status unavailable"
 
     outcome = "No execution result recorded"
     results = [r for r in inc.get("timeline", []) if r.get("step") == "executor_result"]
-    if not inc.get("ledger_readable", False):
+    if not inc.get("outcome_readable", False):
         outcome = "Outcome unavailable"
     elif results:
         payload = results[-1].get("payload")

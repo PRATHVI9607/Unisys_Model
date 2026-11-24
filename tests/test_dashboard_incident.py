@@ -95,11 +95,50 @@ def test_summary_shows_recorded_executor_outcome(client, harness, value):
 
 def test_summary_reports_unreadable_ledger_evidence(client, harness):
     seed_incident(harness)
+    harness.ledger.append(INC, "executor_result", {"outcome": "earlier"})
     entry = harness.ledger.append(INC, "executor_result", {"outcome": "patched"})
     harness.ledger.store.objects[entry.key] = b"invalid json"
     page = client.get(f"/incidents/{INC}").text
     assert "<strong>Action outcome</strong> — Outcome unavailable" in page
+    assert "<strong>Approval status</strong> — Awaiting patch approval" in page
+    assert "Approval status: <strong>pending</strong>" in page
+    assert 'data-action="approve"' in page and 'data-action="reject"' in page
+
+
+def test_unreadable_scores_do_not_hide_approval_or_outcome(client, harness):
+    seed_incident(harness)
+    harness.ledger.append(INC, "executor_result", {"outcome": "patched"})
+    scores_key = next(k for k in harness.ledger.store.objects if k.endswith("-scores.json"))
+    harness.ledger.store.objects[scores_key] = b"invalid json"
+    page = client.get(f"/incidents/{INC}").text
+    assert "<strong>Approval status</strong> — Awaiting patch approval" in page
+    assert "Approval status: <strong>pending</strong>" in page
+    assert "<strong>Action outcome</strong> — Executor reported: patched" in page
+    assert 'data-action="approve"' in page and 'data-action="reject"' in page
+
+
+def test_unreadable_older_result_does_not_hide_latest_result(client, harness):
+    seed_incident(harness)
+    old = harness.ledger.append(INC, "executor_result", {"outcome": "earlier"})
+    harness.ledger.append(INC, "executor_result", {"outcome": "patched"})
+    harness.ledger.store.objects[old.key] = b"invalid json"
+    page = client.get(f"/incidents/{INC}").text
+    assert "<strong>Approval status</strong> — Awaiting patch approval" in page
+    assert "Approval status: <strong>pending</strong>" in page
+    assert "<strong>Action outcome</strong> — Executor reported: patched" in page
+
+
+@pytest.mark.parametrize("step", ["approval_requested", "approved", "rejected"])
+def test_unreadable_approval_record_hides_controls(client, harness, step):
+    seed_incident(harness)
+    if step != "approval_requested":
+        harness.ledger.append(INC, step, {})
+    key = next(k for k in harness.ledger.store.objects if k.endswith(f"-{step}.json"))
+    harness.ledger.store.objects[key] = b"invalid json"
+    page = client.get(f"/incidents/{INC}").text
     assert "<strong>Approval status</strong> — Approval status unavailable" in page
+    assert "Approval status: <strong>unavailable</strong>" in page
+    assert 'data-action="approve"' not in page and 'data-action="reject"' not in page
 
 
 def test_summary_reports_malformed_executor_outcome(client, harness):
