@@ -16,7 +16,8 @@ table { width:100%; border-collapse:collapse; font-size:13px; }
 th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
 th { color:var(--ink-soft); background:var(--surface-2); font-weight:600; }
 td:first-child,td:nth-child(2),td:nth-child(3) { overflow-wrap:normal; word-break:normal; }
-pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
+pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; max-height:180px; overflow:auto; }
+code { overflow-wrap:anywhere; }
 .row { display:grid; grid-template-columns:minmax(0,9em) minmax(30px,1fr) 5em; gap:8px; align-items:center; margin:7px 0; }
 .lab { overflow-wrap:anywhere; }
 .bar { height:8px; background:var(--border); border-radius:5px; overflow:hidden; }
@@ -28,4 +29,4 @@ button { font:600 14px var(--sans); padding:9px 15px; border:1px solid #94432b; 
 button:hover { background:#843b27; } button.danger { background:#963c32; border-color:#963c32; }
 input[type=password],input[type=text] { font:inherit; padding:9px 10px; width:100%; max-width:480px; border:1px solid var(--border-strong); border-radius:7px; background:white; color:var(--ink); }
 td ul { margin:0; padding-left:1.1em; }
-@media(max-width:700px) { body { padding:18px 16px 48px; } .card { padding:16px; } table { min-width:700px; } th,td { white-space:nowrap; } td pre { white-space:pre-wrap; min-width:260px; } .row { grid-template-columns:minmax(0,6em) minmax(30px,1fr) 4.5em; } }
+@media(max-width:700px) { body { padding:18px 16px 48px; } .card { padding:16px; } table { min-width:1000px; } th,td { white-space:nowrap; } td pre { white-space:pre-wrap; min-width:500px; } .row { grid-template-columns:minmax(0,6em) minmax(30px,1fr) 4.5em; } }

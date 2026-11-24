@@ -320,7 +320,7 @@ def incident_page(inc: Dict[str, Any]) -> str:
     steps = "".join(f"<li>{esc(s)}</li>" for s in chain["steps"]) or f'<li class="na">{NOT_AVAILABLE}</li>'
     timeline = "".join(
         f"<tr><td>{esc(r['sequence'])}</td><td>{_ts(r['timestamp'])}</td><td>{esc(r['step'])}</td>"
-        f"<td><pre>{esc(_bounded_dump(r['payload']))}</pre></td></tr>"
+        f"<td><pre tabindex=\"0\">{esc(_bounded_dump(r['payload']))}</pre></td></tr>"
         for r in inc["timeline"]
     )
     body = (
