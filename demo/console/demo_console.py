@@ -93,9 +93,10 @@ def run_replay():
             state.update(status='complete', step='Replay complete; cleanup verified',
                          result={'workload': target.get('namespace', '?') + '/' + target.get('deployment', '?'),
                                  'decision': action.get('action_type', 'unknown'), 'label': event.get('sec_label', 'unknown'),
-                                 'outcome': outcome, 'incident_id': incident},
+                                 'outcome': outcome, 'incident_id': incident, 'event_id': event.get('event_id', '')},
                          logs=state['logs'] + ['Synthetic fixture scored by the Security Agent.',
-                               'Fusion decision recorded in test mode.', 'Runner verified replay cleanup and test mode.'])
+                               'Fusion decision recorded in test mode.', 'Runner verified replay cleanup and test mode.',
+                               'Incident: ' + incident, 'Executor ledger outcome: ' + outcome])
     except Exception:
         with lock:
             state.update(status='failed', step='Runner failed or timed out',
@@ -129,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 snapshot = dict(state)
                 if state.get('started'):
-                    snapshot['elapsed'] = round((time.monotonic() if state['status'] == 'running' else state['finished']) - state['started'])
+                    snapshot['elapsed'] = round((time.monotonic() if state['status'] == 'running' else state.get('finished', time.monotonic())) - state['started'])
                     if snapshot['elapsed'] > 155 and state['status'] == 'running':
                         snapshot['step'] += ' (taking longer than expected; runner is still active)'
                 snapshot.pop('started', None)
