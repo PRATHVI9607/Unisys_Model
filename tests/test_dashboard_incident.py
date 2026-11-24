@@ -1,4 +1,5 @@
 import re
+import pytest
 
 from test_dashboard_seed import AUTH, INC, client, harness, seed_incident  # noqa: F401
 
@@ -67,6 +68,71 @@ def test_page_renders_a_seeded_incident(client, harness):
     assert re.findall(r"<script\b[^>]*>", page) == ['<script src="/static/admin.js">']      # no inline script
     assert "default-src 'self'" in r.headers["content-security-policy"]
     assert "unit-test-admin-token" not in page
+    assert "<strong>Approval status</strong> — Awaiting patch approval" in page
+    assert "<strong>Action outcome</strong> — No execution result recorded" in page
+
+
+@pytest.mark.parametrize("step, payload, expected", [
+    ("dry_run_approved", {"action": "patch"}, "Awaiting patch approval"),
+    ("approved", {"action": "patch"}, "Approved"),
+    ("rejected", {}, "Rejected"),
+])
+def test_summary_reuses_approval_status(client, harness, step, payload, expected):
+    seed_incident(harness)
+    harness.ledger.append(INC, step, payload)
+    page = client.get(f"/incidents/{INC}").text
+    assert f"<strong>Approval status</strong> — {expected}" in page
+    assert "<strong>Action outcome</strong> — No execution result recorded" in page
+
+
+@pytest.mark.parametrize("value", ["patched", "DRY RUN: would have patch staging/web", "failed: timeout"])
+def test_summary_shows_recorded_executor_outcome(client, harness, value):
+    seed_incident(harness)
+    harness.ledger.append(INC, "executor_result", {"action": "patch", "outcome": value})
+    page = client.get(f"/incidents/{INC}").text
+    assert f"<strong>Action outcome</strong> — Executor reported: {value}" in page
+
+
+def test_summary_reports_unreadable_ledger_evidence(client, harness):
+    seed_incident(harness)
+    entry = harness.ledger.append(INC, "executor_result", {"outcome": "patched"})
+    harness.ledger.store.objects[entry.key] = b"invalid json"
+    page = client.get(f"/incidents/{INC}").text
+    assert "<strong>Action outcome</strong> — Outcome unavailable" in page
+    assert "<strong>Approval status</strong> — Approval status unavailable" in page
+
+
+def test_summary_reports_malformed_executor_outcome(client, harness):
+    seed_incident(harness)
+    harness.ledger.append(INC, "executor_result", {"action": "patch"})
+    assert "<strong>Action outcome</strong> — Outcome unavailable" in client.get(f"/incidents/{INC}").text
+
+
+def test_summary_when_all_ledger_objects_are_unreadable(client, harness):
+    seed_incident(harness)
+    for key in list(harness.ledger.store.objects):
+        harness.ledger.store.objects[key] = b"invalid json"
+    response = client.get(f"/incidents/{INC}")
+    assert response.status_code == 200
+    assert "<strong>Action outcome</strong> — Outcome unavailable" in response.text
+
+
+@pytest.mark.parametrize("decision, approval, expected", [
+    ("human_contain", True, "Awaiting containment approval"),
+    ("unknown", True, "Awaiting approval"),
+    ("auto_patch", False, "No approval requested"),
+])
+def test_summary_other_approval_states(client, harness, decision, approval, expected):
+    seed_incident(harness, decision=decision, approval=approval)
+    assert f"<strong>Approval status</strong> — {expected}" in client.get(f"/incidents/{INC}").text
+
+
+def test_summary_uses_latest_result_and_escapes_it(client, harness):
+    seed_incident(harness)
+    harness.ledger.append(INC, "executor_result", {"outcome": "patched"})
+    harness.ledger.append(INC, "executor_result", {"outcome": "<failed>"})
+    page = client.get(f"/incidents/{INC}").text
+    assert "<strong>Action outcome</strong> — Executor reported: &lt;failed&gt;" in page
 
 
 def test_page_shows_status_instead_of_buttons_once_decided(client, harness):

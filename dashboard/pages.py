@@ -285,6 +285,30 @@ def _snapshot_freeze_control(incident_id: str, snapshot_freeze: Optional[Dict[st
     )
 
 
+def _incident_status_summary(inc: Dict[str, Any]) -> str:
+    status = inc.get("status")
+    decision = (inc.get("decision") or {}).get("decision")
+    if status == "pending":
+        approval = {"human_patch": "Awaiting patch approval", "human_contain": "Awaiting containment approval"}.get(
+            decision, "Awaiting approval")
+    else:
+        approval = {"approved": "Approved", "rejected": "Rejected", "none": "No approval requested"}.get(
+            status, "Approval status unavailable")
+    if not inc.get("ledger_readable", False):
+        approval = "Approval status unavailable"
+
+    outcome = "No execution result recorded"
+    results = [r for r in inc.get("timeline", []) if r.get("step") == "executor_result"]
+    if not inc.get("ledger_readable", False):
+        outcome = "Outcome unavailable"
+    elif results:
+        payload = results[-1].get("payload")
+        value = payload.get("outcome") if isinstance(payload, dict) else None
+        outcome = f"Executor reported: {value}" if isinstance(value, str) and value.strip() else "Outcome unavailable"
+    return (f'<section class="card" aria-label="Incident status"><p><strong>Approval status</strong> — {esc(approval)}</p>'
+            f'<p><strong>Action outcome</strong> — {esc(outcome)}</p></section>')
+
+
 def incident_page(inc: Dict[str, Any]) -> str:
     d = inc.get("decision") or {}
     tgt = inc["target"]
@@ -299,6 +323,7 @@ def incident_page(inc: Dict[str, Any]) -> str:
     )
     body = (
         f'<h1>Incident <code>{esc(inc["incident_id"])}</code></h1>'
+        + _incident_status_summary(inc) +
         '<section class="card"><h2>Decision</h2>'
         f'<p>Target: {_na(tgt.get("namespace"))}/{_na(tgt.get("deployment"))}, pod {_na(tgt.get("pod"))}</p>'
         f'<p>Decision: <strong>{_na(d.get("decision"))}</strong>; adjusted score {_na(d.get("adjusted_score"), "{:.4f}")}; '

@@ -63,7 +63,7 @@ def index_steps(ledger: Any, prefix: str = "incidents/") -> Dict[str, List[Tuple
     return out
 
 
-def read_incident(ledger: Any, incident_id: str) -> List[Dict[str, Any]]:
+def read_incident(ledger: Any, incident_id: str, unreadable: Optional[List[str]] = None) -> List[Dict[str, Any]]:
     """All ledger records of one incident in sequence order. Unreadable objects are skipped."""
     records: List[Dict[str, Any]] = []
     for seq, step, key in index_steps(ledger, f"incidents/{incident_id}/").get(incident_id, []):
@@ -71,11 +71,15 @@ def read_incident(ledger: Any, incident_id: str) -> List[Dict[str, Any]]:
             rec = json.loads(_read_bytes(ledger.store, key))
         except Exception as exc:   # one bad object must not hide the rest of the timeline
             logger.warning("ledger object %s unreadable: %s", key, type(exc).__name__)
+            if unreadable is not None:
+                unreadable.append(key)
             continue
         if isinstance(rec, dict):
             rec.setdefault("sequence", seq)
             rec.setdefault("step", step)
             records.append(rec)
+        elif unreadable is not None:
+            unreadable.append(key)
     return records
 
 

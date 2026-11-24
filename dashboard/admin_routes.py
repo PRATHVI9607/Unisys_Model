@@ -666,13 +666,15 @@ async def release_snapshot_freeze(incident_id: str, request: Request,
 
 async def _incident(svc: DashboardServices, incident_id: str) -> Dict[str, Any]:
     _check_id(incident_id)
-    records = await _records(svc, incident_id)
-    if not records:
+    unreadable: List[str] = []
+    records = await asyncio.to_thread(read_incident, svc.ledger, incident_id, unreadable)
+    if not records and not unreadable:
         raise HTTPException(status_code=404, detail="incident not found")
     detection = step_payload(records, "detection")
     health = await svc.fetch_event("health", detection.get("health_event_id") or "")
     security = await svc.fetch_event("security", detection.get("security_event_id") or "")
     incident = build_incident(incident_id, records, health, security)
+    incident["ledger_readable"] = not unreadable
     if svc.freeze_list is None:
         incident["snapshot_freeze"] = {"available": False, "held": []}
     else:
