@@ -1,4 +1,4 @@
-:root { --bg:#F0EEE6; --surface:#FAF9F5; --surface-2:#F4F2EA; --ink:#1F1E1C; --ink-soft:#57534d; --border:#E4E0D4; --border-strong:#D6D0C0; --clay:#A84F33; --clay-wash:#F1E3DC; --rust:#9c392e; --sage:#476c43; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+:root { --bg:#F0EEE6; --surface:#FAF9F5; --surface-2:#F4F2EA; --ink:#1F1E1C; --ink-soft:#57534d; --ink-faint:#69645e; --border:#E4E0D4; --border-strong:#D6D0C0; --clay:#A84F33; --clay-wash:#F1E3DC; --rust:#a43b30; --sage:#3f6c3a; --amber:#80570d; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
 * { box-sizing:border-box; }
 html { -webkit-font-smoothing:antialiased; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.5; }
