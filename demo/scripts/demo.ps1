@@ -48,7 +48,7 @@ function Read-LatestAction {
 }
 
 function Prime-MetricWindow {
-    $python = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+    $python = if ($env:KUBEHEAL_DEMO_PYTHON) { $env:KUBEHEAL_DEMO_PYTHON } else { Join-Path $RepoRoot ".venv\Scripts\python.exe" }
     $verifier = Join-Path $RepoRoot "demo\scripts\verify_health_queries.py"
     if (-not (Test-Path $python)) { throw "Python venv not found at $python" }
     $oldPythonPath = $env:PYTHONPATH

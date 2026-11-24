@@ -31,6 +31,7 @@ EVIDENCE = {
 }
 lock = threading.Lock()
 state = {'status': 'idle', 'step': 'Ready to replay', 'result': None, 'logs': []}
+SCENARIOS = {'status', 'drift', 'reset', 'metrics', 'autoscaling', 'f6', 'f7'}
 
 
 def run_replay():
@@ -106,6 +107,39 @@ def run_replay():
             state['finished'] = time.monotonic()
 
 
+def run_action(action):
+    try:
+        proc = subprocess.Popen([sys.executable, '-u', str(Path(__file__).with_name('action_process.py')), action],
+                                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding='utf-8', errors='replace', bufsize=1)
+        result = None
+        failure = None
+        for raw in proc.stdout:
+            line = raw.strip()
+            with lock:
+                if line.startswith('MILESTONE: '):
+                    state['step'] = line[11:]
+                    state['logs'].append(line[11:])
+                elif line.startswith('SAMPLE: '):
+                    state.setdefault('replicas', []).append(json.loads(line[8:]))
+                elif line.startswith('RESULT: '):
+                    result = json.loads(line[8:])
+                elif line.startswith('FAILURE: '):
+                    failure = line[9:]
+        code = proc.wait()
+        with lock:
+            if code or result is None:
+                state.update(status='failed', step=failure or 'Scenario failed; inspect the last step.', result=None)
+            else:
+                state.update(status='complete', step='Scenario completed', result=result)
+    except Exception:
+        with lock:
+            state.update(status='failed', step='Scenario launcher failed; inspect host diagnostics.', result=None)
+    finally:
+        with lock:
+            state['finished'] = time.monotonic()
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -148,13 +182,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.valid_host() or self.headers.get('Origin') != 'http://' + HOST:
             return self.send(403, 'Forbidden', 'text/plain')
-        if self.path != '/api/replay' or self.headers.get('Content-Type') != 'application/json':
+        action = 'replay' if self.path == '/api/replay' else self.path.removeprefix('/api/actions/') if self.path.startswith('/api/actions/') else ''
+        if (action not in SCENARIOS and action != 'replay') or self.headers.get('Content-Type') != 'application/json':
             return self.send(404, 'Not found', 'text/plain')
         with lock:
             if state['status'] == 'running':
-                return self.send(200, json.dumps(state))
-            state.update(status='running', step='Starting replay preflight', result=None, logs=[], started=time.monotonic())
-            threading.Thread(target=run_replay, daemon=True).start()
+                return self.send(200 if state.get('action') == action else 409, json.dumps(state))
+            state.update(status='running', action=action, step='Starting scenario preflight', result=None, logs=[], replicas=[], started=time.monotonic())
+            state.pop('finished', None)
+            threading.Thread(target=run_replay if action == 'replay' else run_action,
+                             args=() if action == 'replay' else (action,), daemon=True).start()
             return self.send(202, json.dumps(state))
 
 

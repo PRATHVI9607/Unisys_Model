@@ -52,12 +52,13 @@ def test_duplicate_post_recovers_running_state():
         release.wait(3)
     server = console.ThreadingHTTPServer(('127.0.0.1', 0), console.Handler)
     host = f'127.0.0.1:{server.server_port}'
-    def post():
+    def post(path='/api/replay'):
         conn = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=3)
-        conn.request('POST', '/api/replay', '{}', {'Host': host, 'Origin': 'http://' + host,
+        conn.request('POST', path, '{}', {'Host': host, 'Origin': 'http://' + host,
                                                    'Content-Type': 'application/json'})
         response = conn.getresponse()
-        body = json.loads(response.read())
+        raw = response.read()
+        body = json.loads(raw) if response.status != 404 else None
         conn.close()
         return response.status, body
     console.state.update(status='idle', step='Ready', result=None, logs=[])
@@ -68,6 +69,8 @@ def test_duplicate_post_recovers_running_state():
             assert entered.wait(2)
             status, body = post()
             assert status == 200 and body['status'] == 'running'
+            assert post('/api/actions/drift')[0] == 409
+            assert post('/api/actions/unknown')[0] == 404
             assert len(calls) == 1
     finally:
         release.set()
