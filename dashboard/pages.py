@@ -39,7 +39,9 @@ def _layout(title: str, body: str) -> str:
     with open(_LAYOUT, encoding="utf-8") as fh:
         return Template(fh.read()).safe_substitute(title=esc(title), body=body,
             incidents_current='aria-current="page"' if title == "Approvals" or title.startswith("Incident ") else '',
-            baselines_current='aria-current="page"' if title == "Baseline candidates" else '')
+            baselines_current='aria-current="page"' if title == "Baseline candidates" else '',
+            approval_scripts=('<script src="/static/event-time.js"></script><script src="/static/approval-times.js"></script>'
+                              if title == "Approvals" else ''))
 
 
 def _pct(value: float, maximum: float) -> float:
@@ -93,11 +95,12 @@ def _kill_switch_card(status: Dict[str, Any]) -> str:
 
 def approvals_page(pending: List[Dict[str, Any]], incidents: List[Dict[str, Any]], kill_switch: Dict[str, Any]) -> str:
     prow = "".join(
-        f'<tr><td><a href="/incidents/{esc(p["incident_id"])}">{esc(p["incident_id"])}</a></td>'
-        f'<td>{_na(p.get("decision"))}</td><td>{_na(p.get("adjusted_score"), "{:.4f}")}</td>'
-        f'<td>{esc(p.get("namespace"))}/{esc(p.get("deployment"))}</td><td>{esc(p.get("rationale"))}</td></tr>'
+        f'<tr data-requested-at="{esc(p.get("requested_at"))}"><td data-label="Incident"><a href="/incidents/{esc(p["incident_id"])}">{esc(p["incident_id"])}</a></td>'
+        '<td data-label="Requested at" class="requested-at">Time unavailable</td>'
+        f'<td data-label="Decision">{_na(p.get("decision"))}</td><td data-label="Score">{_na(p.get("adjusted_score"), "{:.4f}")}</td>'
+        f'<td data-label="Target">{esc(p.get("namespace"))}/{esc(p.get("deployment"))}</td><td data-label="Rationale">{esc(p.get("rationale"))}</td></tr>'
         for p in pending
-    ) or '<tr><td colspan="5" class="na">no pending approvals</td></tr>'
+    ) or '<tr><td colspan="6" class="na">no pending approvals</td></tr>'
     irow = "".join(
         f'<tr><td><a href="/incidents/{esc(i["incident_id"])}">{esc(i["incident_id"])}</a></td>'
         f'<td>{esc(i["status"])}</td><td>{esc(", ".join(str(s) for s in i["steps"]))}</td></tr>'
@@ -105,8 +108,8 @@ def approvals_page(pending: List[Dict[str, Any]], incidents: List[Dict[str, Any]
     ) or '<tr><td colspan="3" class="na">no incidents in the ledger</td></tr>'
     body = (
         '<h1>Approvals and incidents</h1>' + _token_box() + _kill_switch_card(kill_switch) +
-        '<section class="card"><h2>Pending approvals</h2><table><thead><tr><th>Incident</th><th>Decision</th>'
-        f'<th>Score</th><th>Target</th><th>Rationale</th></tr></thead><tbody>{prow}</tbody></table></section>'
+        '<section class="card"><h2>Pending approvals</h2><table class="pending-table"><thead><tr><th>Incident</th><th>Requested at</th><th>Decision</th>'
+        f'<th>Score</th><th>Target</th><th>Rationale</th></tr></thead><tbody id="pending-approvals">{prow}</tbody></table></section>'
         '<section class="card"><h2>Incidents</h2><table><thead><tr><th>Incident</th><th>Approval</th>'
         f'<th>Ledger steps</th></tr></thead><tbody>{irow}</tbody></table></section>'
     )
