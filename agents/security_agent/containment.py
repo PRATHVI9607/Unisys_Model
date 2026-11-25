@@ -89,6 +89,7 @@ from pathlib import PurePath
 from typing import Callable, Dict, List, Optional, Tuple
 
 from redis.exceptions import ResponseError
+from agents.common.stream_metrics import monitor_groups
 
 from agents.common.killswitch import ENFORCE, TEST, ModeWatcher, normalize
 from agents.common.containment_auth import sign_fields, verify_fields
@@ -798,6 +799,7 @@ class ContainmentService:
     def __init__(self, consumer: ContainmentConsumer, mode: ModeWatcher):
         self.consumer, self.mode = consumer, mode
         self._task: Optional[asyncio.Task] = None
+        self._metrics_task: Optional[asyncio.Task] = None
 
     @classmethod
     def from_env(cls, redis, pod_index: PodIndex, metrics=None,
@@ -815,10 +817,16 @@ class ContainmentService:
         except Exception as e:
             logger.warning(f"kill switch watcher not started ({e}); containment stays in dry_run")
         self._task = asyncio.create_task(self.consumer.run())
+        if self.consumer.metrics is not None:
+            self._metrics_task = asyncio.create_task(monitor_groups(
+                self.consumer.redis, self.consumer.metrics, (self.consumer.cfg.stream,), self.consumer.cfg.group))
         logger.info(f"containment consumer started on {self.consumer.cfg.stream}")
 
     async def stop(self) -> None:
         self.consumer.running = False
+        if self._metrics_task:
+            self._metrics_task.cancel()
+            await asyncio.gather(self._metrics_task, return_exceptions=True)
         if self._task:
             self._task.cancel()
             try:

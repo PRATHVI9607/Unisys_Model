@@ -27,6 +27,7 @@ from kubernetes_asyncio import client, config
 from agents.common.killswitch import ModeWatcher
 from agents.common.ledger import Ledger, ledger_from_env
 from agents.common.metrics import KubeHealMetrics
+from agents.common.stream_metrics import monitor_groups
 from agents.common.stream_reliability import ReliabilityConfig, StreamReliability
 from agents.executor import drift, quarantine, restore, restore_entropy
 from agents.executor.config import ExecConfig
@@ -158,6 +159,11 @@ class ExecutorService:
         self.batch_api = client.BatchV1Api()
         await self.mode.start(self.core_api)
         self.redis = aioredis.from_url(self.redis_url, decode_responses=True)
+        # Establish a scrape baseline so a first low-volume action is visible in increase().
+        for action in ("contain", "patch", "restore"):
+            METRICS.dry_run_actions.labels(action=action)
+            for outcome in ("success", "dry_run", "escalated", "refused", "failure"):
+                METRICS.actions.labels(action=action, outcome=outcome)
         await self._clear_own_inflight()
         if self.metric_source is None and self.cfg.prometheus_url:
             self.metric_source = PrometheusMetricSource(self.cfg.prometheus_url)
@@ -174,6 +180,7 @@ class ExecutorService:
             if "BUSYGROUP" not in str(e):
                 raise
         self.running = True
+        self._tasks.add(asyncio.create_task(monitor_groups(self.redis, METRICS, (EXEC_STREAM,), GROUP)))
         logger.info(f"Executor started (consumer={self.consumer})")
         await self._consume()
 

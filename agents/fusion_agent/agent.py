@@ -47,6 +47,7 @@ from agents.common import sampling
 from agents.common.killswitch import ModeWatcher
 from agents.common.ledger import Ledger, ledger_from_env
 from agents.common.metrics import KubeHealMetrics
+from agents.common.stream_metrics import monitor_groups
 from agents.common.stream_reliability import ReliabilityConfig, StreamReliability
 from agents.fusion_agent.breakers import BurnInCounter, contain_breaker, patch_breaker
 from agents.fusion_agent.config import FusionConfig
@@ -162,6 +163,7 @@ class FusionAgentV4:
         # default keeps local/unit-test use explicit until P4-L2 wiring.
         self.ledger = ledger if ledger is not None else ledger_from_env()
         self.running = False
+        self._stream_metrics_task = None
         # short-term correlation buffer: "<ns>:<workload>" -> (event_fields, recv_monotonic)
         self.pending_health: Dict[str, tuple] = {}
         self.pending_sec: Dict[str, tuple] = {}
@@ -178,6 +180,10 @@ class FusionAgentV4:
             logger.warning(f"kill switch watcher not started ({e}); mode stays 'test'")
         self.redis = aioredis.from_url(self.redis_url, decode_responses=True)
         await self._ensure_stream_groups()
+        for decision in Decision:
+            METRICS.decisions.labels(decision=decision.value)
+        self._stream_metrics_task = asyncio.create_task(monitor_groups(
+            self.redis, METRICS, (HEALTH_STREAM, SEC_STREAM, ACTIONS_STREAM), GROUP))
         logger.info(f"Fusion Agent v4 started (consumer={self.consumer}, burn_in_forced={self.burn_in})")
         self.running = True
         await self._consume()
@@ -215,6 +221,9 @@ class FusionAgentV4:
 
     async def stop(self):
         self.running = False
+        if self._stream_metrics_task:
+            self._stream_metrics_task.cancel()
+            await asyncio.gather(self._stream_metrics_task, return_exceptions=True)
         await self.mode.stop()
         if self.redis:
             await self.redis.aclose()

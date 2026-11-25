@@ -20,26 +20,28 @@
   "panels": [
     {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "axisSoftMax": 1, "showPoints": "always" } }, "overrides": [] },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "id": 1,
       "options": { "legend": { "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "targets": [
-        { "expr": "sum by (decision) (rate(kubeheal_decisions_total[5m]))", "legendFormat": "{{decision}}", "refId": "A" }
+        { "expr": "sum by (decision) (increase(kubeheal_decisions_total[5m]))", "legendFormat": "{{decision}}", "refId": "A" }
       ],
-      "title": "Decision rate",
+      "title": "Decisions in the last 5 minutes",
+      "description": "Rolling 5-minute increase, estimated by Prometheus; values may be fractional.",
       "type": "timeseries"
     },
     {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "axisSoftMax": 1, "showPoints": "always" } }, "overrides": [] },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "id": 2,
       "options": { "legend": { "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "targets": [
-        { "expr": "sum by (action, outcome) (rate(kubeheal_actions_total[5m]))", "legendFormat": "{{action}} / {{outcome}}", "refId": "A" }
+        { "expr": "sum by (action, outcome) (increase(kubeheal_actions_total[5m]))", "legendFormat": "{{action}} / {{outcome}}", "refId": "A" }
       ],
-      "title": "Action rate by outcome",
+      "title": "Actions in the last 5 minutes by outcome",
+      "description": "Rolling 5-minute increase, estimated by Prometheus; values may be fractional.",
       "type": "timeseries"
     },
     {
@@ -61,10 +63,12 @@
       "id": 4,
       "options": { "legend": { "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "targets": [
-        { "expr": "kubeheal_queue_depth", "legendFormat": "{{stream}}", "refId": "A" },
-        { "expr": "kubeheal_stream_lag", "legendFormat": "{{stream}} lag", "refId": "B" }
+        { "expr": "max by (stream, group) (kubeheal_queue_depth)", "legendFormat": "{{stream}} / {{group}} unacknowledged", "refId": "A" },
+        { "expr": "max by (stream, group) (kubeheal_stream_lag)", "legendFormat": "{{stream}} / {{group}} undelivered", "refId": "B" },
+        { "expr": "min by (stream, group, measurement) (kubeheal_stream_measurement_available) == 0", "legendFormat": "{{stream}} / {{group}} {{measurement}} unavailable", "refId": "C" }
       ],
       "title": "Queue depth and stream lag",
+      "description": "Unacknowledged means delivered but not acknowledged, including in-flight work. Undelivered is Redis group lag. A line labelled unavailable means Redis could not provide that measurement; it is not zero. Multiple consumer observations use the maximum.",
       "type": "timeseries"
     },
     {
@@ -81,15 +85,16 @@
     },
     {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "axisSoftMax": 1, "showPoints": "always" } }, "overrides": [] },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
       "id": 6,
       "options": { "legend": { "displayMode": "table", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "targets": [
-        { "expr": "sum by (action) (rate(kubeheal_dry_run_actions_total[5m]))", "legendFormat": "dry run / {{action}}", "refId": "A" },
-        { "expr": "sum by (reason) (rate(kubeheal_escalations_total[5m]))", "legendFormat": "escalation / {{reason}}", "refId": "B" }
+        { "expr": "sum by (action) (increase(kubeheal_dry_run_actions_total[5m]))", "legendFormat": "dry run / {{action}}", "refId": "A" },
+        { "expr": "sum by (reason) (increase(kubeheal_escalations_total[5m]))", "legendFormat": "escalation / {{reason}}", "refId": "B" }
       ],
-      "title": "Dry-run actions and escalations",
+      "title": "Dry-run actions and escalations in the last 5 minutes",
+      "description": "Rolling 5-minute increase, estimated by Prometheus; values may be fractional. A new escalation reason needs a prior scrape before its first increment can be observed.",
       "type": "timeseries"
     },
     {

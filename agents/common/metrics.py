@@ -37,7 +37,7 @@ class KubeHealMetrics:
         )
         # Depth of a Redis stream queue (label: stream). Not the model server request gauge below.
         self.queue_depth = Gauge(
-            "kubeheal_queue_depth", "Current queue depth", ["stream"], registry=self.registry
+            "kubeheal_queue_depth", "Consumer group delivered but unacknowledged entries", ["stream", "group"], registry=self.registry
         )
         # Model servers: scoring requests that arrived and have not finished, i.e. running PLUS waiting
         # for a worker thread. This is the HPA signal (prometheus-adapter, per pod). See
@@ -48,8 +48,11 @@ class KubeHealMetrics:
             registry=self.registry,
         )
         self.stream_lag = Gauge(
-            "kubeheal_stream_lag", "Current consumer stream lag", ["stream"], registry=self.registry
+            "kubeheal_stream_lag", "Entries not yet delivered to the consumer group", ["stream", "group"], registry=self.registry
         )
+        self.stream_measurement_available = Gauge(
+            "kubeheal_stream_measurement_available", "Whether a consumer group measurement is available",
+            ["stream", "group", "measurement"], registry=self.registry)
         # Ledger failure policy (P7-RR-10). Alert on any increase of the fallback counter, on any
         # increase of the unavailable counter, and on a pending gauge that stays above zero.
         self.ledger_fallback_writes = Counter(
@@ -82,11 +85,23 @@ class KubeHealMetrics:
     def observe_model_latency(self, model: str, seconds: float) -> None:
         self.model_latency.labels(model=model).observe(seconds)
 
-    def set_queue_depth(self, stream: str, depth: float) -> None:
-        self.queue_depth.labels(stream=stream).set(depth)
+    def set_queue_depth(self, stream: str, depth: float, group: str = "") -> None:
+        self.queue_depth.labels(stream=stream, group=group).set(depth)
 
-    def set_stream_lag(self, stream: str, lag: float) -> None:
-        self.stream_lag.labels(stream=stream).set(lag)
+    def set_stream_lag(self, stream: str, lag: float, group: str = "") -> None:
+        self.stream_lag.labels(stream=stream, group=group).set(lag)
+
+    def set_stream_measurement(self, stream: str, group: str, measurement: str, value) -> None:
+        gauge = self.queue_depth if measurement == "pending" else self.stream_lag
+        available = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+        self.stream_measurement_available.labels(stream, group, measurement).set(int(available))
+        if available:
+            gauge.labels(stream, group).set(value)
+        else:
+            try:
+                gauge.remove(stream, group)
+            except KeyError:
+                pass
 
     def record_ledger_fallback(self, kind: str) -> None:
         self.ledger_fallback_writes.labels(kind=kind).inc()
