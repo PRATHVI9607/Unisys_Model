@@ -10,11 +10,13 @@ const path = require('node:path');
     for (const width of [1440, 390]) {
         const page = await browser.newPage({viewport: {width, height: 900}, timezoneId: 'Asia/Kolkata'});
         await page.route('**/approvals', route => route.fulfill({contentType: 'text/html', body: fixture}));
-        for (const asset of ['admin.css', 'approval-times.js']) {
-            await page.route('**/static/' + asset, route => route.fulfill({
-                contentType: asset.endsWith('.css') ? 'text/css' : 'application/javascript',
-                body: fs.readFileSync(path.join(assetDir, asset), 'utf8')
-            }));
+        if (assetDir) {
+            for (const asset of ['admin.css', 'approval-times.js']) {
+                await page.route('**/static/' + asset, route => route.fulfill({
+                    contentType: asset.endsWith('.css') ? 'text/css' : 'application/javascript',
+                    body: fs.readFileSync(path.join(assetDir, asset), 'utf8')
+                }));
+            }
         }
         await page.goto('http://127.0.0.1:8500/approvals');
         const rows = page.locator('#pending-approvals tr[data-requested-at]');
