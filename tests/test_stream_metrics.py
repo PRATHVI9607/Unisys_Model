@@ -49,3 +49,4 @@ def test_dashboard_uses_group_measurements_and_rolling_counts():
     for panel_id in (1, 2, 6):
         assert "5 minutes" in panels[panel_id]["title"]
         assert all("increase(" in target["expr"] for target in panels[panel_id]["targets"])
+    assert "unless kubeheal_escalations_total offset 5m" in panels[6]["targets"][1]["expr"]
