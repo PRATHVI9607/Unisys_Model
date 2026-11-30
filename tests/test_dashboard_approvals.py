@@ -537,3 +537,27 @@ def test_an_older_incident_without_the_containment_fields_sends_no_label(client,
     (req,) = harness.exec_requests
     assert req["containment_label"] == "" and req["restore_after"] == "false"
 
+
+
+def test_verify_checks_the_token_and_changes_nothing(client, harness):
+    seed_incident(harness)
+    before = harness.steps()
+    assert post(client, "/api/admin/verify").status_code == 401
+    assert post(client, "/api/admin/verify", {"Authorization": "Bearer wrong"}).status_code == 403
+    r = post(client, "/api/admin/verify", AUTH)
+    assert r.status_code == 200 and r.json() == {"status": "ok", "actor": "admin:dashboard-admin"}
+    assert harness.steps() == before and harness.exec_requests == []
+
+
+def test_reject_does_not_override_an_approval_that_finished_before_its_claim(client, enforce):
+    seed_incident(enforce)
+    from dashboard.fastapi_app import app
+    claim = app.state.services.claim
+
+    async def approved_meanwhile(incident_id):
+        enforce.ledger.append(incident_id, "approved", {})
+        return await claim(incident_id)
+
+    app.state.services.claim = approved_meanwhile
+    assert post(client, f"/api/approvals/{INC}/reject", AUTH).status_code == 409
+    assert "rejected" not in enforce.steps() and enforce.claims == {}

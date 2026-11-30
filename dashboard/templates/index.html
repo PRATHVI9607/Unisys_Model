@@ -66,6 +66,14 @@
         .brand h1 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
         .brand .sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
 
+        .topnav { display: flex; flex-wrap: wrap; gap: 8px; }
+        .topnav a {
+            font-size: 13px; color: var(--ink-soft); text-decoration: none;
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 7px 13px; border-radius: 999px;
+        }
+        .topnav a:hover { color: var(--clay-deep); border-color: var(--border-strong); }
+
         .conn {
             display: flex; align-items: center; gap: 9px;
             font-size: 13px; color: var(--ink-soft);
@@ -225,8 +233,10 @@
                     <div class="sub">Autonomous health &amp; security remediation</div>
                 </div>
             </div>
-            <a href="/approvals" style="color:inherit">Approvals, incidents, kill switch</a>
-            <a href="/baseline-candidates" style="color:inherit">Baseline candidates</a>
+            <nav class="topnav">
+                <a href="/approvals">Approvals, incidents, kill switch</a>
+                <a href="/baseline-candidates">Baseline candidates</a>
+            </nav>
             <div class="conn" role="status" aria-live="polite">
                 <span class="dot" id="connectionDot"></span>
                 <span class="label-text" id="connectionText">Connecting</span>

@@ -65,7 +65,12 @@ def _token_box() -> str:
     return ('<section class="card"><h2>Admin token</h2>'
             '<p class="hint">Needed for approve, reject and the kill switch. It is kept in this tab only '
             '(sessionStorage) and sent as a Bearer header. It is never shown again.</p>'
-            '<input type="password" id="admin-token" autocomplete="off" placeholder="admin token">'
+            '<form id="admin-form" class="token-form">'
+            '<input type="password" id="admin-token" autocomplete="off" placeholder="admin token" '
+            'aria-label="Admin token">'
+            '<button type="submit">Unlock</button>'
+            '<button type="button" class="secondary" id="admin-forget">Forget</button></form>'
+            '<p id="admin-state" class="hint" role="status">No token checked yet.</p>'
             '<p id="admin-result" role="status"></p></section>')
 
 

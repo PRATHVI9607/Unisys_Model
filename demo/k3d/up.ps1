@@ -97,6 +97,11 @@ if (Want "install") {
     $tokenFile = Join-Path $PSScriptRoot ".admin-token"
     if (-not (Test-Path $tokenFile)) { Set-Content -Path $tokenFile -Value (New-UrlSafeSecret) -Encoding ascii }
     Ensure-Secret "kubeheal-dashboard-admin" @{ token = (Get-Content $tokenFile -Raw).Trim() }
+    # An existing Secret is never overwritten, so copy it back: the file must hold the token the dashboard accepts.
+    $stored = [string](K -n kubeheal get secret kubeheal-dashboard-admin -o "jsonpath={.data.token}")
+    if ($stored) {
+        Set-Content -Path $tokenFile -Encoding ascii -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($stored.Trim())))
+    }
     Ensure-Secret "kubeheal-redis" @{ password = (New-UrlSafeSecret) }
     & "$RepoRoot\scripts\minio_secret.ps1"
     Say "helm install kubeheal (values-k3d-demo.yaml + generated image values)"

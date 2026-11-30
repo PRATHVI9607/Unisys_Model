@@ -377,6 +377,12 @@ async def _load_pending_or_raise(svc: DashboardServices, incident_id: str):
 router = APIRouter()
 
 
+@router.post("/api/admin/verify")
+async def verify_admin_token(admin: AdminIdentity = Depends(require_admin)):
+    """Check a token without changing anything (the token box's Unlock button)."""
+    return {"status": "ok", "actor": admin.actor}
+
+
 @router.get("/api/approvals")
 async def list_pending_approvals(svc: DashboardServices = Depends(get_services)):
     ids = await asyncio.to_thread(_pending_incidents, svc.ledger)
@@ -544,6 +550,17 @@ async def reject(incident_id: str, request: Request,
         raise HTTPException(status_code=409, detail="incident was already approved")
     if not await svc.claim(incident_id):
         raise HTTPException(status_code=409, detail="another decision for this incident is in progress")
+    # Same stale read as in approve: an approval may have finished between the status read and our claim.
+    try:
+        _recheck_records, recheck_status = await _load_pending_or_raise(svc, incident_id)
+    except BaseException:
+        await svc.release(incident_id)
+        raise
+    if recheck_status != "pending":
+        await svc.release(incident_id)
+        if recheck_status == "rejected":
+            return {"status": "already_rejected", "incident_id": incident_id, "queued": False}
+        raise HTTPException(status_code=409, detail=f"incident was already {recheck_status}")
     try:
         await _append(svc, incident_id, STEP_REJECTED, {"rejected_by": admin.actor, "note": note})
     except Exception as exc:
