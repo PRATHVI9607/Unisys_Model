@@ -84,9 +84,29 @@ if (Want "csi") {
     Say "snapshot class present: $cls"
 }
 
+# ---------------------------------------------------------------- secrets (values are never printed or written to git)
+# 32 URL-safe characters from the OS cryptographic random generator.
+function New-UrlSafeSecret {
+    $bytes = New-Object byte[] 24
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return [Convert]::ToBase64String($bytes).Replace('+', '-').Replace('/', '_')
+}
+# Creates the Secret once; an existing Secret is never overwritten (rotation is a separate, deliberate step).
+function Ensure-Secret([string]$name, [hashtable]$literals, [string]$Namespace = "kubeheal") {
+    if (KTry -n $Namespace get secret $name -o name) { return }
+    $args = @("-n", $Namespace, "create", "secret", "generic", $name)
+    foreach ($k in $literals.Keys) { $args += "--from-literal=$k=$($literals[$k])" }
+    K @args | Out-Null
+}
+
 # ---------------------------------------------------------------- monitoring: Prometheus, Grafana
 if (Want "monitoring") {
     Say "kube-prometheus-stack $($Versions.KubePrometheusStack) in namespace monitoring"
+    # Grafana admin login (values-monitoring.yaml: grafana.admin.existingSecret). Read it when needed with
+    # kubectl --context k3d-kubeheal -n monitoring get secret kubeheal-grafana-admin -o jsonpath='{.data.admin-password}'
+    K create namespace monitoring --dry-run=client -o yaml | K apply -f - | Out-Null
+    Ensure-Secret "kubeheal-grafana-admin" @{ "admin-user" = "admin"; "admin-password" = (New-UrlSafeSecret) } -Namespace "monitoring"
     $chart = Join-Path $RepoRoot "deploy\helm\vendor\kube-prometheus-stack-$($Versions.KubePrometheusStack).tgz"
     if (-not (Test-Path $chart)) { throw "Vendored kube-prometheus-stack chart is missing: $chart" }
     Hc upgrade --install monitoring $chart `
@@ -105,13 +125,6 @@ if ((Want "images") -and -not $SkipImages) {
 }
 
 # ---------------------------------------------------------------- KubeHeal chart
-function New-UrlSafeSecret { -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object { [char]$_ }) }
-function Ensure-Secret([string]$name, [hashtable]$literals) {
-    if (KTry -n kubeheal get secret $name -o name) { return }
-    $args = @("-n", "kubeheal", "create", "secret", "generic", $name)
-    foreach ($k in $literals.Keys) { $args += "--from-literal=$k=$($literals[$k])" }
-    K @args | Out-Null
-}
 if (Want "install") {
     if (-not (Test-Path $gen)) { throw "No built images: run .\demo\k3d\images.ps1 first." }
     K create namespace kubeheal --dry-run=client -o yaml | K apply -f - | Out-Null

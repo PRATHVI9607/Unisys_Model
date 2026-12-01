@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from eval import p11_harness as harness
+from scripts.evidence_redact import redact_text
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "docs" / "kubeheal" / "results" / "p11"
@@ -380,8 +381,10 @@ def run_load(vus: int, duration: str, target_url: str) -> dict:
         failures = _parse_k6_rate(logs, "http_req_failed")
         RESULTS.mkdir(parents=True, exist_ok=True)
         run_id = name
-        (RESULTS / f"{run_id}.log").write_text(logs, encoding="utf-8")
-        (RESULTS / f"{run_id}-hpa.json").write_text(json.dumps({"before": before, "samples": samples}, indent=2) + "\n", encoding="utf-8")
+        # Saved evidence is redacted first (scripts/evidence_redact.py); the parsed numbers above use the raw log.
+        (RESULTS / f"{run_id}.log").write_text(redact_text(logs), encoding="utf-8")
+        (RESULTS / f"{run_id}-hpa.json").write_text(
+            redact_text(json.dumps({"before": before, "samples": samples}, indent=2) + "\n"), encoding="utf-8")
         row = {
             "scenario": "E1 k6 health inference",
             "vus": vus,

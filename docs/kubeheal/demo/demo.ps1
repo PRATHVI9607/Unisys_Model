@@ -417,7 +417,10 @@ function Invoke-Part8 {
     & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'demo\scripts\hpa_load.ps1') -Vus 32 -DurationSeconds 90 -SampleSeconds 10 -ScaleDownWaitSeconds 330 2>&1 |
         ForEach-Object { $s = "$_"; $lines.Add($s); if ($s -match 'HPA|checks|http_req_duration|http_req_failed|WARM-UP|Refusing') { Write-Host $s } }
     $t = $lines -join "`n"
-    Set-Content -LiteralPath $log -Value $t
+    # Evidence is saved only after secret values are redacted (scripts/evidence_redact.py); never unredacted.
+    $redacted = $t | & $Py (Join-Path $RepoRoot 'scripts\evidence_redact.py')
+    if ($LASTEXITCODE -eq 0) { Set-Content -LiteralPath $log -Value ($redacted -join "`n") }
+    else { Set-Content -LiteralPath $log -Value 'log not saved: evidence redaction failed' }
     $checks = [regex]::Match($t, 'checks\.+:\s+([\d.]+)%\s+(\d+) out of (\d+)')
     $failed = [regex]::Match($t, 'http_req_failed\.+:\s+([\d.]+)%')
     $peak = ([regex]::Matches($t, 'desired=(\d+)') | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Maximum).Maximum

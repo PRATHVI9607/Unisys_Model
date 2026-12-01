@@ -7,7 +7,12 @@ alertmanager:
 nodeExporter:
   enabled: false
 grafana:
-  adminPassword: kubeheal-demo        # demo only
+  # Admin login comes from the untracked Secret monitoring/kubeheal-grafana-admin, which demo/k3d/up.ps1 creates
+  # with a random password before this chart is installed. No password belongs in this file (tests/test_evidence_secrets.py).
+  admin:
+    existingSecret: kubeheal-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
   defaultDashboardsEnabled: false
   sidecar:
     dashboards:

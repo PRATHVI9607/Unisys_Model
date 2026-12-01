@@ -61,10 +61,17 @@ def snap(ns, dep):
     return out
 
 
+def _redact(text):
+    """Secret values (for example a literal env value in the Deployment spec) never reach the evidence file."""
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "scripts"))   # repo root / scripts
+    from evidence_redact import redact_text
+    return redact_text(text)
+
+
 if __name__ == "__main__":
     ns, dep, path = sys.argv[1:4]
     data = snap(ns, dep)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(data, fh, indent=2, sort_keys=True, default=list)
-        fh.write("\n")
+        fh.write(_redact(json.dumps(data, indent=2, sort_keys=True, default=list) + "\n"))
     print(f"wrote {path}")

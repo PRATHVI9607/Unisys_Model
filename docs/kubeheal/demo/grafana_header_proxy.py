@@ -4,8 +4,9 @@ without the password being typed or printed (k3d-kubeheal only).
     python docs/kubeheal/demo/grafana_header_proxy.py [--listen 3100] [--target http://localhost:3000]
 
 Needs the Grafana port-forward on localhost:3000 (kubectl --context k3d-kubeheal -n monitoring port-forward
-svc/monitoring-grafana 3000:80). It reads the admin user and password from the Secret `monitoring-grafana` of the
-monitoring namespace inside this process, never prints them, and listens on 127.0.0.1 only. Stop it with Ctrl+C.
+svc/monitoring-grafana 3000:80). It reads the admin user and password from the Secret `kubeheal-grafana-admin` of the
+monitoring namespace (created by demo/k3d/up.ps1; installs from before 2026-12-02 used the chart's `monitoring-grafana`)
+inside this process, never prints them, and listens on 127.0.0.1 only. Stop it with Ctrl+C.
 Read-only in effect: it forwards GET and HEAD, and POST only to /api/ds/query (the dashboard's data queries);
 every other POST gets a 405."""
 import argparse
@@ -20,10 +21,16 @@ HOP = {"connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrad
        "content-encoding", "host", "authorization"}
 
 
+GRAFANA_SECRETS = ("kubeheal-grafana-admin", "monitoring-grafana")   # current name first, older installs second
+
+
 def secret_value(key: str) -> str:
-    out = subprocess.run(["kubectl", "--context", CTX, "-n", "monitoring", "get", "secret", "monitoring-grafana", "-o",
-                          "jsonpath={.data.%s}" % key], capture_output=True, text=True, timeout=30).stdout.strip()
-    return base64.b64decode(out).decode() if out else ""
+    for name in GRAFANA_SECRETS:
+        out = subprocess.run(["kubectl", "--context", CTX, "-n", "monitoring", "get", "secret", name, "-o",
+                              "jsonpath={.data.%s}" % key], capture_output=True, text=True, timeout=30).stdout.strip()
+        if out:
+            return base64.b64decode(out).decode()
+    return ""
 
 
 def make_handler(target: str, auth: str):

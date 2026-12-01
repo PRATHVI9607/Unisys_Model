@@ -1,0 +1,5 @@
+# Reviewed gitleaks false positives (fingerprints only; never list a real secret here).
+# kubernetes-secret-yaml at line 341: the Secret's only value (line 350) reads "<redacted>" since the 2026-12-02 history
+# rewrite; the rule's regex runs past it into the next document ("# Source: kubeheal/templates/kill-switch.yaml").
+81a2ba75933fe4737d9cd4384cc70fa98c1d8815:docs/kubeheal/demo-evidence/live-test-2026-11-19/00-preflight/21_helm_rev17_manifest.yaml:kubernetes-secret-yaml:341
+docs/kubeheal/demo-evidence/live-test-2026-11-19/00-preflight/21_helm_rev17_manifest.yaml:kubernetes-secret-yaml:341

@@ -17,6 +17,11 @@ import uuid
 from pathlib import Path
 from typing import Callable, Dict, Iterable, Optional, Tuple
 
+try:
+    from scripts.evidence_redact import redact_text
+except ImportError:                       # run as `python scripts/d5_replay_runner.py`
+    from evidence_redact import redact_text
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTEXT = "k3d-kubeheal"
 NAMESPACE = "kubeheal"
@@ -305,8 +310,9 @@ def run(kubectl: Callable = _kubectl, sleep: Callable[[float], None] = time.slee
         raise RuntimeError("temporary replay ConfigMap was not deleted")
     if result is None:
         raise RuntimeError("D-5 replay completed without event evidence")
-    print("Security event: " + json.dumps(result["security_event"], sort_keys=True))
-    print("Fusion action: " + json.dumps(result["fusion_action"], sort_keys=True))
+    # This output is saved as evidence: secret values are redacted before printing.
+    print(redact_text("Security event: " + json.dumps(result["security_event"], sort_keys=True)))
+    print(redact_text("Fusion action: " + json.dumps(result["fusion_action"], sort_keys=True)))
     print("Cleanup verified: FALCO_MODE=auto, replay mount removed, kill switch remains test")
     return result
 
