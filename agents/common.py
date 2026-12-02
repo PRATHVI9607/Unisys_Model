@@ -162,8 +162,8 @@ def _legacy_ok(fields: dict) -> bool:
 def contain_sign(key: str, fields: dict) -> str:
     """HMAC-SHA256 (hex) of a STREAM_CONTAIN entry. A freeze (no `action`) is signed in the previous release's pipe
     format so a rolling upgrade (new fusion, old security agents) keeps freezing; thaw (new) is signed as the JSON
-    array [pod_uid, namespace, pod, event_id, ts_ms, action]. shortcut: drop the legacy freeze format one release
-    after every security agent verifies JSON (docs/operations.md "Upgrading")."""
+    array [pod_uid, namespace, pod, event_id, ts_ms, action]. TODO: remove in v1.1.0 (the legacy freeze format;
+    every security agent verifies JSON by then, docs/operations.md "Upgrading")."""
     return hmac.new(key.encode(), _contain_msg(fields, _legacy_ok(fields)), hashlib.sha256).hexdigest()
 
 

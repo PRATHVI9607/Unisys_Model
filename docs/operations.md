@@ -203,6 +203,10 @@ users in and the dashboard runs with `KUBEHEAL_AUTH_MODE=proxy`: any signed-in u
 (approve, reject, release, mode), and the ledger actor is the authenticated identity, never a self-declared name. Tokens and `X-Actor`
 are ignored in that mode, and the identity headers are ignored in token mode.
 
+Token mode is for direct or port-forward access. Behind a shared proxy or ingress use SSO mode: the failed-auth lockout is
+per peer IP, so in token mode every viewer behind the proxy shares one budget, while in SSO mode the read throttle is keyed
+by the verified user.
+
 **Why a sidecar.** The dashboard then listens on `127.0.0.1` only, so only the proxy in the same pod can reach it. On top of that
 the proxy adds `X-Kubeheal-Proxy: <proxy-secret>`, and the dashboard rejects (401) any request without it, which also closes
 `kubectl port-forward` to the pod port. A separate Deployment would need a NetworkPolicy plus that secret, and any pod that got through

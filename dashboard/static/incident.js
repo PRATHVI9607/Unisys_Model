@@ -56,8 +56,10 @@ function approvalText(r) {
     const q = r.requested || {}, by = q.actor ? ` by ${q.actor}` : '';
     if (r.state === 'expired') return 'expired';
     if (r.state === 'rejected') return `rejected${by}`;
-    if (q.decision === 'release') return `released${by}`;
-    if (q.decision === 'approve') return `approved${by}${r.state === 'failed' ? ' (failed)' : ''}`;
+    const done = { release: 'released', approve: 'approved' }[q.decision];
+    if (done && r.state === 'executed') return `${done}${by}`;
+    if (done && r.state === 'failed') return `${done}${by} (failed)`;
+    if (done) return `${q.decision === 'approve' ? 'approval' : 'release'} requested${by}`;   // pending / executing
     return q.decision ? `${q.decision} requested${by}` : pretty(r.state).toLowerCase();
 }
 const approvalState = id => api(`/api/approvals/${encodeURIComponent(id)}`).then(approvalText,

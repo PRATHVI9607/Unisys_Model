@@ -313,3 +313,14 @@ def test_detection_to_kill_ignores_approved_kills(env):
                                           approved_by="admin:maria", timestamp_ms=sec["window_end_ms"] + 600_000).to_fields())
     assert wait_for(lambda: client.get("/api/stats").json()["kills"] == 2)
     assert client.get("/api/stats").json()["latency_ms"]["n"] == 2   # unchanged: the approved kill waited for a human
+
+
+def test_bucket_eviction_keeps_an_exhausted_client_exhausted(monkeypatch):
+    from dashboard import ratelimit
+    monkeypatch.setattr(ratelimit, "MAX_KEYS", 3)
+    b = ratelimit.Bucket(burst=1, per_second=0.0001)
+    assert b.take("old1") and b.take("old2") and b.take("noisy")
+    assert not b.take("noisy")
+    assert b.take("new")                                                  # at capacity: evicts old1, not a clear()
+    assert not b.take("noisy")
+    assert b.take("old1")                                                 # the evicted one starts fresh

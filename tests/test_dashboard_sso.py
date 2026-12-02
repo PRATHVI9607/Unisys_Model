@@ -133,3 +133,11 @@ def test_identity_only_from_configured_claim_and_rejects_bad_chars(sso, monkeypa
     monkeypatch.setenv(auth.ACTOR_CLAIM_ENV, "user")
     assert client.get("/api/me", headers={**h, "X-Auth-Request-User": "ROOT"}).json()["admin"] is True
     assert client.get("/api/me", headers={**h, "X-Auth-Request-User": "r!oot"}).status_code == 401
+
+
+def test_read_throttle_is_per_proxy_user_not_per_peer(sso):
+    _, client = sso
+    bob = {**PROXY, "X-Auth-Request-Email": "bob@example.com"}
+    codes = [client.get("/api/ledger", headers=PROXY).status_code for _ in range(25)]
+    assert codes[:20] == [200] * 20 and 429 in codes[20:]
+    assert client.get("/api/ledger", headers=bob).status_code == 200      # same peer IP, own budget

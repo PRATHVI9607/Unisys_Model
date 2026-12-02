@@ -11,8 +11,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
         with:
           version: "0.13.0"
           enable-cache: true
@@ -52,12 +52,12 @@ jobs:
           - {name: chaos, file: deploy/docker/Dockerfile.chaos, context: .}
           - {name: sensor, file: sensor/Dockerfile, context: sensor}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
         with:
           platforms: arm64
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
@@ -71,13 +71,13 @@ jobs:
   sensor-arm64:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
         with:
           platforms: arm64
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
       - name: clippy (aarch64)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
         with:
           context: sensor
           target: clippy
@@ -85,7 +85,7 @@ jobs:
           cache-from: type=gha,scope=sensor-arm64
           cache-to: type=gha,scope=sensor-arm64,mode=max
       - name: Cross-compile the unit tests
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
         with:
           context: sensor
           target: test-bin
@@ -94,7 +94,7 @@ jobs:
           cache-from: type=gha,scope=sensor-arm64
           cache-to: type=gha,scope=sensor-arm64,mode=max
       - name: Runtime image (arm64)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
         with:
           context: sensor
           platforms: linux/arm64
@@ -113,12 +113,12 @@ jobs:
       run:
         working-directory: sensor
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Build dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libbpf-dev libelf-dev zlib1g-dev make pkg-config
       - name: Rust toolchain
         run: rustup toolchain install stable --profile minimal -c clippy -c rustfmt && rustup default stable
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: |
             ~/.cargo/registry
@@ -132,8 +132,8 @@ jobs:
   helm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
         with:
           version: "0.13.0"
           enable-cache: true
@@ -149,8 +149,8 @@ jobs:
   ui:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
         with:
           version: "0.13.0"
           enable-cache: true
@@ -170,7 +170,7 @@ jobs:
       K3D_SHA256: dbaa79a76ace7f4ca230a1ff41dc7d8a5036a8ad0309e9c54f9bf3836dbe853e   # k3d-linux-amd64 of the release's checksums.txt
       KUBEHEAL_K3D_KUBECONFIG: /home/runner/.kube/kubeheal-k3d.yaml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Install k3d (pinned, checksum verified)
         run: |
           curl -fsSL -o k3d "https://github.com/k3d-io/k3d/releases/download/${K3D_VERSION}/k3d-linux-amd64"
@@ -199,7 +199,7 @@ jobs:
           for p in $(kubectl get pods -n kubeheal -o name 2>/dev/null); do
             kubectl logs -n kubeheal "$p" --all-containers --tail=-1 >"logs/$(basename "$p").log" 2>&1
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: e2e-logs

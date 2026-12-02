@@ -16,6 +16,7 @@ def test_overwrite_start_from_log_line():
     log = "2026-10-17T07:01:00.000000001Z starting\n2026-10-17T07:01:02.500000000Z created 50 files in /data\n"
     assert lab.overwrite_start_ms(log, delay_s=12) == 1792220462500 + 12_000
     assert lab.overwrite_start_ms("2026-10-17T07:01:00Z nothing\n", 12) is None
+    assert lab.overwrite_start_ms("not-a-time created 5 files\n", 12) is None      # bad timestamp: unknown, not a crash
 
 
 def test_detection_windows_split_by_phase_and_straddlers_dropped():

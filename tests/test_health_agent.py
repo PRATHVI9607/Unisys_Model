@@ -997,3 +997,81 @@ async def test_window_start_is_read_with_the_spec(agent, redis, monkeypatch):
     monkeypatch.setattr(redis, "get", get)
     await agent.assess(key)
     assert spans == [1000.0]
+
+
+# ── superseded assessments ───────────────────────────────────────────────────
+async def _blocked_first_predict(monkeypatch, result):
+    """predict() whose first call blocks until released; later calls return at once."""
+    gate, entered, calls = asyncio.Event(), asyncio.Event(), []
+
+    async def fake(session, task, features):
+        calls.append(features)
+        if len(calls) == 1:
+            entered.set()
+            await gate.wait()
+        return result
+    monkeypatch.setattr(ha, "predict", fake)
+    return gate, entered
+
+
+async def _seed(redis, key):
+    good = json.dumps(canonical_spec(deployment()))
+    await redis.mset({key_spec(*key): good, key_baseline(*key): good})
+    return good
+
+
+async def test_superseded_assessment_writes_and_publishes_nothing(agent, redis, monkeypatch, no_prometheus):
+    key = ("shop", "web")
+    await _seed(redis, key)
+    gate, entered = await _blocked_first_predict(monkeypatch, prediction("benign", 0.05))
+    agent.rolled_out[key] = True
+    spec_a, spec_b = canonical_spec(deployment(cpu="50m")), canonical_spec(deployment(cpu="900m"))
+    agent.latest[key] = spec_a
+    task_a = asyncio.create_task(agent.assess(key))
+    await entered.wait()
+    agent.latest[key] = spec_b
+    await agent.assess(key)                                      # B finishes while A is blocked
+    gate.set()
+    await task_a
+    assert json.loads(await redis.get(key_spec(*key))) == spec_b
+    assert json.loads(await redis.get(key_baseline(*key))) == spec_b
+    events = await redis.xrange(STREAM_HEALTH)
+    assert len(events) == 1                                      # only B's
+
+
+async def test_delete_while_assessing_recreates_no_keys(agent, redis, monkeypatch, no_prometheus):
+    key = ("shop", "web")
+    await _seed(redis, key)
+    gate, entered = await _blocked_first_predict(monkeypatch, prediction("degradation", 0.7))
+    agent.on_event("ADDED", deployment(cpu="50m"))
+    task = asyncio.create_task(agent.assess(key))
+    await entered.wait()
+    agent.on_event("DELETED", deployment(cpu="50m"))
+    await asyncio.sleep(0.01)
+    gate.set()
+    await task
+    assert await redis.exists(key_spec(*key), key_baseline(*key)) == 0
+    assert await redis.xlen(STREAM_HEALTH) == 0
+
+
+async def test_slow_old_assessment_keeps_the_newer_dedupe_marker(agent, redis, monkeypatch, no_prometheus):
+    key = ("shop", "web")
+    await _seed(redis, key)
+    gate, entered = await _blocked_first_predict(monkeypatch, prediction("benign", 0.05))
+    agent.latest[key] = canonical_spec(deployment(cpu="50m"))
+    task_a = asyncio.create_task(agent.assess(key))
+    await entered.wait()
+    spec_b = canonical_spec(deployment(cpu="900m"))
+    agent.latest[key] = spec_b
+    agent.assessing[key] = agent._hash(key, spec_b)              # B in flight
+    gate.set()
+    await task_a
+    assert agent.assessing[key] == agent._hash(key, spec_b)
+
+
+async def test_delete_keys_skips_a_recreated_workload(agent, redis):
+    key = ("shop", "web")
+    await _seed(redis, key)
+    agent.latest[key] = canonical_spec(deployment())
+    await agent._delete_keys(key)
+    assert await redis.exists(key_spec(*key), key_baseline(*key)) == 2

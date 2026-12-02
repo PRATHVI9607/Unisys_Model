@@ -84,6 +84,12 @@ def test_incident_shows_approval_status(app_page, redis_sync):
     expect(row).to_contain_text("pending")
     page.goto(f"{page.server}/#/incident/action/act-human-3")
     expect(row).to_contain_text("approved by admin:maria")
+    for state, want in (("executing", "approval requested by admin:maria"), ("failed", "approved by admin:maria (failed)")):
+        rec = json.loads(redis_sync.get(key_approval("act-human-3")))
+        redis_sync.set(key_approval("act-human-3"), json.dumps({**rec, "state": state}), ex=3600)
+        page.reload()                       # same hash: goto() would not navigate
+        expect(row).to_contain_text(want)
+    redis_sync.set(key_approval("act-human-3"), json.dumps({**rec, "state": "executed"}), ex=3600)
     redis_sync.xadd(STREAM_ACTIONS, ActionEvent(event_id="a-appr-1", namespace="shop-prod", workload="search", decision=Decision.AUTO_PATCH, score=0.9, rationale="ok",
                                                 mode="enforce", outcome="patched", approved_by="admin:maria").to_fields())
     page.goto(f"{page.server}/#/incident/action/a-appr-1")

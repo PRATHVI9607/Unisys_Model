@@ -54,7 +54,13 @@ read_limit = {"ledger": Bucket(burst=20, per_second=2), "approvals": Bucket(burs
 
 
 def _throttle(request: Request, name: str) -> None:
-    if not read_limit[name].take(request.client.host if request.client else "?"):
+    who = request.client.host if request.client else "?"
+    if proxy_mode():                    # behind the SSO proxy every peer is the proxy: key by the verified user
+        try:
+            who = proxy_identity(request).actor
+        except HTTPException:
+            pass
+    if not read_limit[name].take(who):
         raise HTTPException(429, "too many requests, slow down", headers={"Retry-After": "1"})
 
 

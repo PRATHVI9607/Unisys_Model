@@ -316,6 +316,8 @@ class HealthAgent:
         self.stalled.pop(key, None)
 
     async def _delete_keys(self, key: Key) -> None:
+        if key in self.latest:                  # re-created under the same name meanwhile
+            return
         try:
             await self.redis.delete(key_spec(*key), key_baseline(*key))
         except aioredis.RedisError as e:
@@ -341,7 +343,8 @@ class HealthAgent:
                 log.exception("assessment of %s/%s failed", *key)
                 outcome = "error"
             finally:
-                self.assessing.pop(key, None)
+                if self.assessing.get(key) == h:    # a newer spec's marker stays
+                    self.assessing.pop(key, None)
             ASSESSMENTS.labels(outcome).inc()
             if outcome == "retry" and key in self.latest and key not in self.timers:
                 self.schedule(key, RETRY_DELAY_S)
@@ -349,7 +352,12 @@ class HealthAgent:
     async def _assess(self, key: Key, spec: dict, t0: float) -> str:
         ns, name = key
         blob = json.dumps(spec, sort_keys=True)   # API-shaped: fusion restores baseline["template"] verbatim
+
+        def stale() -> bool:                    # a newer spec (or a delete) replaced this one: write nothing
+            return self.latest.get(key) is not spec
         raw = await self.redis.get(key_spec(ns, name))
+        if stale():
+            return "superseded"
         if raw is None:                         # first sight: remember, don't assess (nothing to diff against)
             await self.redis.mset({key_spec(ns, name): blob, key_baseline(ns, name): blob})
             log.info("first sight of %s/%s: current spec ASSUMED GOOD and stored as the AUTO_PATCH "
@@ -361,6 +369,8 @@ class HealthAgent:
             return "unchanged"
         base_raw = await self.redis.get(key_baseline(ns, name))
         base = self._view(key, json.loads(base_raw)) if base_raw is not None else None
+        if stale():
+            return "superseded"
         if base is not None and spec_hash(base) == spec_hash(new):
             # Back to the known-good spec (an AUTO_PATCH restore or a manual rollback): not drift.
             await self.redis.set(key_spec(ns, name), blob)
@@ -370,6 +380,8 @@ class HealthAgent:
         window = await fetch_window(self.session, PROMETHEUS_URL, ns, name, t0, min(time.time(), t0 + self.delay_s))
         features = health_features(old, new, window)
         pred = await predict(self.session, "health", features)
+        if stale():
+            return "superseded"
         # No metric at all (Prometheus down, app without metrics): the model only saw the spec diff, so its
         # verdict is not actionable. failure_reasons (rules) are unaffected.
         no_metrics = all(features[k] is None for k in METRIC_FEATURES)
@@ -381,6 +393,8 @@ class HealthAgent:
         # on every later change instead of disappearing from the old→new diff.
         base = base if base is not None else old
         reasons = sorted(set(await self.failure_reasons(key, spec, t0)) | set(policy_violations(base, new)))
+        if stale():
+            return "superseded"
         event = HealthEvent(
             event_id=new_event_id("health"), namespace=ns, workload=name,
             model_version=pred.model_version, label=pred.label, risk=pred.risk,
@@ -389,6 +403,8 @@ class HealthAgent:
             has_baseline=base_raw is not None, failure_reasons=reasons,
         )
         await publish_event(self.redis, STREAM_HEALTH, "health", event)
+        if stale():                             # superseded while publishing: key_spec stays the newer spec's
+            return "superseded"
         await self.redis.set(key_spec(ns, name), blob)        # only after a successful publish
         # Known-good needs evidence and no rule hit: a spec that failed its rollout or violates posture
         # is never promoted, whatever the model says (no extra inference call either).
@@ -398,6 +414,8 @@ class HealthAgent:
             # unfixed drift must never become the AUTO_PATCH restore target.
             vs_base = pred if spec_hash(base) == spec_hash(old) else await predict(
                 self.session, "health", health_features(base, new, window))
+        if stale():
+            return "superseded"
         if vs_base is not None and vs_base.label == "benign" and not vs_base.uncertain:
             if self.rolled_out.get(key, False):
                 await self.redis.set(key_baseline(ns, name), blob)

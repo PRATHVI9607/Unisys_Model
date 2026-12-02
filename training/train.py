@@ -142,6 +142,9 @@ def heldout_families(x, y, families, names, labels, seed, rounds, orig, over=Non
     for fam in sorted(set().union(*sets)):
         inv = np.array([fam in f for f in sets])
         te = np.array([f == {fam} for f in sets]) & orig   # real rows only; copies follow their source out of training
+        if not te.any():                # only ever seen combined ("a|b"): nothing to test on
+            per[fam] = {"n": 0, "skipped": "no single-family rows"}
+            continue
         probs = fit(x[~inv], y[~inv], names, k, seed, rounds, over=over).predict(x[te])
         present = sorted(set(y[te]))
         per[fam] = {"n": int(te.sum()), "labels": {labels[i]: int((y[te] == i).sum()) for i in present},

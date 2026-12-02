@@ -235,7 +235,7 @@ def test_sensor_probe_uses_the_binary_itself():
 
 def test_release_workflow_pins_actions_by_sha_gates_on_ci_and_keeps_actor_out_of_shell():
     wf = (ROOT / ".github/workflows/release.yml").read_text()
-    uses = re.findall(r"uses: (\S+)", wf)
+    uses = re.findall(r"uses: (\S+)", wf + (ROOT / ".github/workflows/ci.yml").read_text())
     assert uses and all(u.startswith("./") or re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", u) for u in uses), uses
     parsed = yaml.safe_load(wf)["jobs"]
     assert parsed["ci"]["uses"] == "./.github/workflows/ci.yml" and parsed["images"]["needs"] == "ci"

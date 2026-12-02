@@ -1657,3 +1657,47 @@ async def test_done_marker_waits_for_a_replica_only_in_ha(redis, monkeypatch):
         await agent.handle(ransomware(eid=f"s{len(ha)}"))
         monkeypatch.undo()
     assert waits == [("WAIT", 1, fa.WAIT_REPLICA_MS)]
+
+
+# ── kill: a failed Deployment read only matters when it controls the pod ─────
+class FlakyDepKube(FakeKube):
+    def __init__(self, fail_reads=1, status=403, **kw):
+        super().__init__(**kw)
+        self.fail_reads, self.status = fail_reads, status
+
+    async def read_namespaced_deployment(self, name, ns):
+        if self.fail_reads > 0:
+            self.fail_reads -= 1
+            self._rec("read_namespaced_deployment", name, ns)
+            raise ApiException(status=self.status, reason="Forbidden")
+        return await super().read_namespaced_deployment(name, ns)
+
+
+async def test_kill_proceeds_when_deployment_read_fails_but_pod_is_bare(redis):
+    kube = FlakyDepKube(fail_reads=9, owners=None)
+    agent, _ = make(redis, kube, mode="enforce")
+    assert await agent._kill("prod-shop", "web", "web-7d9f-abcde", "uid-123") == "pod_killed"
+    assert "delete_namespaced_pod" in kube.names
+
+
+async def test_kill_fails_closed_when_deployment_owner_is_unreadable_twice(redis):
+    kube = FlakyDepKube(fail_reads=2)
+    agent, _ = make(redis, kube, mode="enforce")
+    with pytest.raises(ApiException):
+        await agent._kill("prod-shop", "web", "web-7d9f-abcde", "uid-123")
+    assert not MUTATING & set(kube.names)
+
+
+async def test_kill_retries_the_owner_read_once_and_still_honours_protected(redis):
+    kube = FlakyDepKube(fail_reads=1, dep_labels=PROTECTED)
+    agent, _ = make(redis, kube, mode="enforce")
+    assert await agent._kill("prod-shop", "web", "web-7d9f-abcde", "uid-123") == "skipped_protected"
+    assert not MUTATING & set(kube.names)
+    kube = FlakyDepKube(fail_reads=1)
+    agent, _ = make(redis, kube, mode="enforce")
+    assert await agent._kill("prod-shop", "web", "web-7d9f-abcde", "uid-123") == "pod_killed"
+
+
+def test_done_markers_outlive_the_stale_event_cutoff():
+    # the NOGROUP replay from "0" relies on this: a replayed event is either marked done or too old to act on
+    assert fa.DONE_TTL_S > fa.MAX_EVENT_AGE_S

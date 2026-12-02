@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-MAX_KEYS = 10_000   # shortcut: a flood of distinct clients just resets the table; upgrade to LRU if that ever matters
+MAX_KEYS = 10_000
 
 
 class Bucket:
@@ -24,8 +24,9 @@ class Bucket:
         tokens = self._tokens(key)
         if tokens < 1:
             return False
+        self._state.pop(key, None)                  # reinsert last: dict order is least-recently-updated first
         if len(self._state) >= MAX_KEYS:
-            self._state.clear()
+            del self._state[next(iter(self._state))]
         self._state[key] = (tokens - 1, time.monotonic())
         return True
 

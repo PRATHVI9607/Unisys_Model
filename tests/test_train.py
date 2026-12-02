@@ -48,6 +48,16 @@ def test_heldout_family_holds_out_every_row_involving_it():
     assert {k: v["n"] for k, v in out["per_family"].items()} == {"a": 30, "b": 30}   # tested: only-that-family rows
 
 
+def test_heldout_family_seen_only_combined_is_skipped_not_crashed():
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(90, 2))
+    y = np.arange(90) % 2
+    fam = np.array(["a", "c", "a|b"] * 30)    # b never appears alone
+    out = train.heldout_families(x, y, fam, ["m0", "m1"], ["l0", "l1"], 1, 5, np.ones(90, bool))
+    assert out["per_family"]["b"] == {"n": 0, "skipped": "no single-family rows"}
+    assert out["per_family"]["a"]["n"] == 30 and out["pooled"] is not None
+
+
 def test_gate_floors_ceilings_and_regression():
     report = {"cv": {"macro_f1": 0.9, "false_kill_rate": 0.04}}
     gates = {"cv.macro_f1": (">=", 0.8), "cv.false_kill_rate": ("<=", 0.05), "missing.x": (">=", 0.1)}

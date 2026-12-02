@@ -292,7 +292,10 @@ def overwrite_start_ms(log_text: str, delay_s: float) -> int | None:
     for line in log_text.splitlines():
         ts, _, msg = line.partition(" ")
         if msg.startswith("created "):
-            return int(datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000 + delay_s * 1000)
+            try:
+                return int(datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000 + delay_s * 1000)
+            except ValueError:      # unparseable log timestamp: callers treat None as "overwrite start unknown"
+                return None
     return None
 
 
@@ -409,7 +412,7 @@ class Lab:
             overwrite_ms = None
             if detection:
                 text = await self.core.read_namespaced_pod_log(name, NS, timestamps=True)
-                overwrite_ms = overwrite_start_ms(text, params["delay"])
+                overwrite_ms = overwrite_start_ms(text, params.get("delay", float("inf")))
             kept = []
             for ev, events, entropy in self.pending.get(name, []):
                 lab = label_window(ev, label, overwrite_ms, params.get("delay", float("inf")))

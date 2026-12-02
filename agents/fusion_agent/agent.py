@@ -909,7 +909,12 @@ class FusionAgent:
     async def _kill(self, ns: str, wl: str, pod_name: str, pod_uid: str = "", event_id: str = "") -> str:
         # The event's workload is normally the controlling Deployment: read it alongside the pod (one
         # round trip instead of two). The pod's own controller is resolved and checked too.
-        pod, wl_dep = await asyncio.gather(self._read("Pod", ns, pod_name), self._read("Deployment", ns, wl))
+        pod, wl_dep = await asyncio.gather(self._read("Pod", ns, pod_name), self._read("Deployment", ns, wl),
+                                           return_exceptions=True)
+        if isinstance(pod, BaseException):      # a Pod read error aborts the kill, as before
+            raise pod
+        if isinstance(wl_dep, BaseException) and not isinstance(wl_dep, Exception):
+            raise wl_dep
         if pod is None:
             return "pod_already_gone"
         if pod_uid and pod.metadata.uid != pod_uid:
@@ -918,6 +923,9 @@ class FusionAgent:
         if owner is None:
             return "escalated_unknown_owner"
         kind, name = owner
+        if isinstance(wl_dep, Exception):       # the Deployment read failed (not a 404)
+            # It only matters when it is this pod's controller: re-read once, a second failure aborts (fail closed).
+            wl_dep = await self._read("Deployment", ns, wl) if owner == ("Deployment", wl) else None
         ctrl = (pod if kind == "Pod" else wl_dep if owner == ("Deployment", wl)
                 else await self._read(kind, ns, name))
         if "true" in {_labels(o).get(PROTECTED_LABEL) for o in (pod, ctrl, wl_dep)}:
@@ -1083,6 +1091,8 @@ class FusionAgent:
                     # Redis restarted (no persistence) or the streams were deleted: recreate, keep consuming.
                     log.warning("consumer group missing (%s); recreating", e)
                     start = "0"   # "$" would drop what was published since the loss
+                    # Replay from "0" is safe only because DONE_TTL_S > MAX_EVENT_AGE_S: a replayed event is
+                    # either already marked done or too old to act on.
                 else:             # e.g. OOM or a timeout: back off and retry, never crash-loop
                     log.exception("redis error in consumer loop; retrying in %.0f s", RETRY_S)
                     await asyncio.sleep(RETRY_S)

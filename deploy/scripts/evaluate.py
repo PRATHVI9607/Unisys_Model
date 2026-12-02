@@ -244,7 +244,8 @@ WORKLOADS: dict[str, tuple[str, dict, str, str]] = {  # name -> image, env, scri
                       "while [ $i -lt 200 ]; do d=/data/src/d$((i%10)); mkdir -p $d; seq 1 3000 | sed \"s/^/line$i /\" > $d/f$i.c; i=$((i+1)); done; "
                       "while left; do tar czf /data/a.tgz -C /data src; rm -rf /data/src2; cp -r /data/src /data/src2; gzip -rq /data/src2; "
                       "rm -rf /data/src2; tar cf - -C /data src | zstd -q -3 -f -o /data/a.zst; done; echo WORK_DONE", "512Mi"),
-    "git": ("alpine/git:latest", {}, LEFT + "cd /data; git clone -q https://github.com/stefanprodan/podinfo.git repo || { echo SETUP_FAIL; exit 1; }; "
+    "git": ("alpine/git@sha256:27279f417b0d0f6267fe22468fb12ecc2dd84783e6b44a6642d1c31f61e174b7", {},   # tag: latest, pulled 2026-12-02
+            LEFT + "cd /data; git clone -q https://github.com/stefanprodan/podinfo.git repo || { echo SETUP_FAIL; exit 1; }; "
             "cd repo; while left; do for t in $(git tag | tail -8); do git checkout -q -f $t; done; git gc -q; "
             "rm -rf /data/c2; git clone -q /data/repo /data/c2; done; echo WORK_DONE", "1Gi"),
     "pip": ("python:3.13-slim", {"HOME": "/data/home", "PIP_CACHE_DIR": "/data/pipcache"},
@@ -551,6 +552,8 @@ def result(t0: int, ns: str, name: str, out: dict, since: float | None = None) -
     kl = kill_of(actions(t0), ns, name, out.get("op"))
     if not kl:
         return "killed=n"
+    if out.get("op") is None:               # the attack watcher never saw the overwrite start
+        return "killed=y latency_s=n/a"
     return f"killed=y latency_s={(kl['id'] - out['op']) / 1000:.1f}" + (f" since_restore_s={(kl['id'] - since) / 1000:.1f}" if since else "")
 
 

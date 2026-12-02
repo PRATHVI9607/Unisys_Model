@@ -120,6 +120,8 @@ class ModelBundle:
         pre, rest = self.booster.model_to_string().split("\nTree=0\n", 1)
         body, post = ("Tree=0\n" + rest).split("\n\nend of trees", 1)
         trees = re.split(r"\n\n(?=Tree=\d+\n)", body)
+        if len(trees) != self.booster.num_trees() or len(trees) % k:
+            raise ValueError(f"parsed {len(trees)} trees, model has {self.booster.num_trees()} (k={k})")
         pre = re.sub(r"\ntree_sizes=[^\n]*", "", pre).replace(f"num_class={k}", "num_class=1")
         pre = pre.replace(f"num_tree_per_iteration={k}", "num_tree_per_iteration=1")
         pre = pre.replace(f"objective=multiclass num_class:{k}", "objective=regression")
@@ -133,7 +135,15 @@ class ModelBundle:
         out = {}
         for c in np.unique(pred[rows]):
             sel = rows[pred[rows] == c]
-            contrib = self.class_boosters[c].predict(x[sel], pred_contrib=True, num_threads=1)[:, :-1]   # last col = bias
+            if not self.__dict__.get("_split_failed"):
+                try:
+                    contrib = self.class_boosters[c].predict(x[sel], pred_contrib=True, num_threads=1)[:, :-1]   # last col = bias
+                except Exception as e:     # the model-text parse is the fragile part: explain via the full pass instead
+                    self._split_failed = True
+                    log.warning("per-class explanation unavailable (%s); using full pred_contrib", e)
+            if self.__dict__.get("_split_failed"):
+                full = self.booster.predict(x[sel], pred_contrib=True, num_threads=1)
+                contrib = full.reshape(len(sel), len(self.labels), -1)[:, c, :-1]
             out.update(zip(sel.tolist(), contrib, strict=True))
         return out
 

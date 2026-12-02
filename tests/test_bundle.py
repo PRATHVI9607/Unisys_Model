@@ -149,3 +149,18 @@ def test_live_none_lists_name_real_features():
     from kubeheal.features.security import SECURITY_FEATURES
 
     assert set(LIVE_NONE["health"]) <= set(HEALTH_FEATURES) and set(LIVE_NONE["security"]) <= set(SECURITY_FEATURES)
+
+
+def test_explanations_fall_back_to_full_pred_contrib_when_model_text_is_unparseable(bundle, monkeypatch, caplog):
+    rng = np.random.default_rng(4)
+    rows = [dict(zip(FEATURES, r, strict=True)) for r in rng.normal(size=(16, 3)) * 3]
+    want = bundle.predict_batch(rows)
+    broken = ModelBundle(bundle.booster, bundle.meta)
+    monkeypatch.setattr(type(bundle.booster), "model_to_string", lambda self, *a, **k: "garbage", raising=False)
+    got = broken.predict_batch(rows)
+    broken.predict_batch(rows)
+    assert [p.probabilities for p in got] == [p.probabilities for p in want]
+    for g, w in zip(got, want, strict=True):
+        assert [f.feature for f in g.top_factors] == [f.feature for f in w.top_factors]
+        assert [f.contribution for f in g.top_factors] == pytest.approx([f.contribution for f in w.top_factors])
+    assert sum("per-class explanation unavailable" in r.message for r in caplog.records) == 1
