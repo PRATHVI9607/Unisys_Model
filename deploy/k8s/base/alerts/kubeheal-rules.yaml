@@ -49,6 +49,13 @@ spec:
           annotations:
             summary: Security events arrive more than 5 s late (p95)
             description: The security agent is behind its event source; detection to action is delayed by at least this much.
+        - alert: KubeHealConsumerBacklog
+          expr: max by (stream, group) (redis_stream_group_lag + redis_stream_group_messages_pending) > 1000
+          for: 5m
+          labels: {severity: critical}
+          annotations:
+            summary: "Consumer group {{ $labels.group }} is more than 1000 events behind on {{ $labels.stream }}"
+            description: Undelivered plus unacknowledged events stayed above 1000 for 5 m; fusion is stuck or too slow, so decisions and containment are delayed. Needs the redis_exporter sidecar (silent without it).
         - alert: KubeHealFusionDown
           expr: absent(up{namespace="kubeheal", job="kubeheal-fusion-agent"} == 1)
           for: 2m

@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- Redis consumer-group backlog metrics (`redis_stream_group_lag`, `redis_stream_group_messages_pending`) from the existing `redis_exporter`
+  sidecar, read-only ACL on the three consumer-group streams, a "Consumer backlog" Grafana panel and the `KubeHealConsumerBacklog` alert
+  (ported from Pranav V's kubeheal-demo branch).
+- Incident page shows the approval status of a HUMAN action (pending, approved/rejected/released by an actor, expired, unavailable)
+  and `approved_by` (ported from Pranav V's kubeheal-demo branch).
+- CI: gitleaks (digest-pinned) scans the full git history.
+
 ## [1.0.0]
 
 - Alerts use real metrics: `kubeheal_fusion_approvals_pending`, `kubeheal_fusion_circuit_opens_total`, `kubeheal_security_event_source`

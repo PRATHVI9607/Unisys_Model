@@ -191,7 +191,7 @@ def test_ledger_paging_and_filters(env):
         page = client.get("/api/ledger", params={"limit": 50, "cursor": page["next_cursor"]}).json()
         seen += [e["id"] for e in page["entries"]]
     assert len(seen) == len(set(seen)) == 125 and page["next_cursor"] is None
-    assert [e["id"] for e in first["entries"]] == sorted(seen, reverse=True)[:50]          # newest first
+    assert [e["id"] for e in first["entries"]] == sorted(seen, key=lambda i: tuple(map(int, i.split("-"))), reverse=True)[:50]   # newest first (ids compare as numbers: same-ms seq 9 < 19)
     ns = client.get("/api/ledger", params={"namespace": "ns-1", "limit": 200}).json()
     assert len(ns["entries"]) == 40 and {e["namespace"] for e in ns["entries"]} == {"ns-1"}
     by_actor = client.get("/api/ledger", params={"actor": "admin:maria"}).json()["entries"]

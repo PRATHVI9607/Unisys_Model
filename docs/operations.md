@@ -253,6 +253,7 @@ Rules: `deploy/k8s/base/alerts/kubeheal-rules.yaml` (PrometheusRule, installed w
 | `KubeHealApprovalPending` | warning | `kubeheal_fusion_approvals_pending` (ZCARD of the pending-approvals set, refreshed by fusion's housekeeping loop) is above 0 for 10 m |
 | `KubeHealSensorDown` | critical | `kubeheal_sensor_up == 0` for 2 m, except on agents whose `kubeheal_security_event_source{source="falco"}` is set (`EVENT_SOURCE=falco`: no sensor runs) |
 | `KubeHealEventLagHigh` | critical | p95 `kubeheal_security_event_lag_seconds` above 5 s for 5 m |
+| `KubeHealConsumerBacklog` | critical | `redis_stream_group_lag + redis_stream_group_messages_pending` above 1000 for 5 m on any stream/group. Fusion normally holds a few entries; Redis trims streams at ~10k, so 1000 for 5 m means fusion is stuck or far behind, not a burst. Needs the `redis_exporter` sidecar (silent without it) |
 | `KubeHealFusionDown` | critical | no `up == 1` for job `kubeheal-fusion-agent` for 2 m |
 | `KubeHealDetectionSlow` | warning | p95 `kubeheal_fusion_detection_to_action_seconds` above 2 s for 10 m |
 | `KubeHealRedisMemoryHigh` | warning | `redis_memory_used_bytes / redis_memory_max_bytes` above 0.8 for 5 m. needs the `redis_exporter` sidecar (production overlay and `values-production.yaml` enable it; off in dev, where the alert stays silent). See "Redis memory metrics" below |
@@ -261,8 +262,8 @@ Rules: `deploy/k8s/base/alerts/kubeheal-rules.yaml` (PrometheusRule, installed w
 
 **Redis memory metrics.** `deploy/k8s/components/redis-exporter` (Helm `redis.exporter.enabled`, needs Redis HA) adds a digest-pinned `oliver006/redis_exporter` sidecar to
 each Redis pod, scraped on :9121 through the `redis-headless` Service by the `kubeheal` ServiceMonitor (NetworkPolicy `redis-exporter-scrape` admits only namespace `monitoring`).
-It logs in as ACL user `exporter` (Secret key `kubeheal-redis/exporter-password`): `+info +ping +client|setname +client|setinfo +slowlog|get +slowlog|len +latency|latest +latency|histogram +command|info`,
-no keys, no channels, no `CONFIG GET` (it could read `masterauth`). Checked against `redis:7.4.12` with the real ACL: no NOPERM and an empty `ACL LOG`.
+It logs in as ACL user `exporter` (Secret key `kubeheal-redis/exporter-password`): `+info +ping +client|setname +client|setinfo +slowlog|get +slowlog|len +latency|latest +latency|histogram +command|info +select +xinfo|stream +xinfo|groups +xinfo|consumers`,
+read-only (`%R~`) on exactly the three consumer-group streams (`kubeheal.health.events`, `kubeheal.security.events`, `kubeheal.approvals`, listed in the exporter's `REDIS_EXPORTER_CHECK_SINGLE_STREAMS`; no SCAN), no channels, no `CONFIG GET` (it could read `masterauth`; the exporter tolerates the denial, which is the only `ACL LOG` entry). Checked against `redis:7.4` and `oliver006/redis_exporter:v1.96.0`: no NOPERM, `redis_stream_group_lag` and `redis_stream_group_messages_pending` per stream/group feed the "Consumer backlog" panel and `KubeHealConsumerBacklog`. A stream with no group yet (fusion creates them at start) logs `no such key` until it exists.
 An install that predates it has no such key (the credentials Job keeps an existing Secret): add it and restart Redis:
 `kubectl -n kubeheal patch secret kubeheal-redis -p "{\"stringData\":{\"exporter-password\":\"$(openssl rand -hex 32)\"}}"`, then `kubectl -n kubeheal rollout restart sts/redis`.
 

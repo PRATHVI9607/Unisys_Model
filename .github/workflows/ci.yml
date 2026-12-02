@@ -25,6 +25,20 @@ jobs:
           kubectl kustomize deploy/k8s/overlays/production >/dev/null
           bash -n deploy/scripts/*.sh training/collect/run_lab.sh
 
+  # Secret scan over the full git history (all refs), values redacted in the log. gitleaks pinned by image digest (v8.30.1);
+  # known false positives live in .gitleaksignore with the reason.
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks v8.30.1
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --no-banner --verbose
+
   # Every image for amd64 + arm64 (arm64 Python stages run under QEMU), no push. Layers cached in the GitHub cache, one scope per image.
   images:
     runs-on: ubuntu-latest

@@ -51,11 +51,24 @@ function trail(a, h, s) {
     return section('Decision trail', `<ol class="trail">${steps.sort((x, y) => x[0] - y[0]).map(x => x[1]).join('')}</ol>`);
 }
 
-function action(a, h, s) {
+// One line for the approval record of a HUMAN action: a 404 means the record is gone (expired) or never existed.
+function approvalText(r) {
+    const q = r.requested || {}, by = q.actor ? ` by ${q.actor}` : '';
+    if (r.state === 'expired') return 'expired';
+    if (r.state === 'rejected') return `rejected${by}`;
+    if (q.decision === 'release') return `released${by}`;
+    if (q.decision === 'approve') return `approved${by}${r.state === 'failed' ? ' (failed)' : ''}`;
+    return q.decision ? `${q.decision} requested${by}` : pretty(r.state).toLowerCase();
+}
+const approvalState = id => api(`/api/approvals/${encodeURIComponent(id)}`).then(approvalText,
+    e => e instanceof ApiError && e.status === 404 ? 'expired (no record)' : 'unavailable');
+
+function action(a, h, s, approval) {
     const body = section('Decision', `<dl class="kv">
         ${kv('Decision', pretty(a.decision).toLowerCase())}${kv('Mode', a.mode === 'observe' ? 'observe (dry-run)' : a.mode)}
         ${kv('Outcome', pretty(a.outcome))}${kv('Score', pct(a.score, 1))}${kv('Compound score', pct(a.compound_score, 1))}
-        ${kv('Containment', a.containment || 'not attempted')}${kv('Pod', a.pod)}${kv('Time', datetime(a.timestamp_ms))}</dl>
+        ${kv('Containment', a.containment || 'not attempted')}${kv('Pod', a.pod)}${kv('Time', datetime(a.timestamp_ms))}
+        ${approval ? kv('Approval', approval) : ''}${a.approved_by ? kv('Approved by', a.approved_by) : ''}</dl>
         <h3>Rationale</h3><p class="prose">${esc(dash(a.rationale))}</p>
         ${a.summary ? `<h3>Summary</h3><p class="prose">${esc(a.summary)}</p>` : ''}`);
     return `<div class="stack">${body}${s ? signal(s) : ''}${h ? signal(h) : ''}</div><aside class="stack">${trail(a, h, s)}</aside>`;
@@ -65,12 +78,13 @@ export function mount(root, { kind, id }) {
     let dead = false;
     root.innerHTML = `<a class="back" href="#/overview">${icon('back')}Overview</a><p class="sub" role="status">Loading</p>`;
     (async () => {
-        let ev, h = null, s = null;
+        let ev, h = null, s = null, approval = null;
         try {
             ev = await api(`/api/events/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`);
             if (kind === 'action') {
                 const get = (k, i) => i ? api(`/api/events/${k}/${encodeURIComponent(i)}`).catch(() => null) : null;
-                [h, s] = await Promise.all([get('health', ev.health_event_id), get('security', ev.security_event_id)]);
+                [h, s, approval] = await Promise.all([get('health', ev.health_event_id), get('security', ev.security_event_id),
+                    ev.decision === 'HUMAN' ? approvalState(ev.event_id) : null]);
             }
         } catch (e) {
             if (!dead) root.querySelector('.sub').textContent = e instanceof ApiError && e.status === 404 ? 'Event not found. It may have expired.' : `Could not load this event (${e.message})`;
@@ -82,7 +96,7 @@ export function mount(root, { kind, id }) {
             <header class="page-head"><div><h1>${esc(target(ev))}</h1>
                 <p class="sub mono">${esc(kind)} ${esc(ev.event_id)}${ev.pod ? ' · ' + esc(ev.pod) : ''}</p></div>
                 ${kind === 'action' ? `<p class="verdict ${dc}"><span>${esc(pretty(ev.decision).toLowerCase())}</span> ${esc(pretty(ev.outcome))}${ev.mode === 'observe' ? ' <span class="tag">dry-run</span>' : ''}</p>` : ''}</header>
-            <div class="cols detail">${kind === 'action' ? action(ev, h, s) : `<div class="stack">${signal(ev)}</div>`}</div>`;
+            <div class="cols detail">${kind === 'action' ? action(ev, h, s, approval) : `<div class="stack">${signal(ev)}</div>`}</div>`;
         root.querySelector('h1')?.focus?.();
     })();
     return () => { dead = true; };

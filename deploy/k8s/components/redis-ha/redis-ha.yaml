@@ -82,7 +82,7 @@ spec:
               user fusion on >$FUSION_PASSWORD resetchannels -@all +@read +@write +@transaction +@stream +ping +client|setinfo -@scripting -@dangerous +eval +evalsha %RW~kubeheal:* %RW~kubeheal.*
               user dashboard on >$DASHBOARD_PASSWORD resetchannels -@all +@read +set +xadd +watch +unwatch +multi +exec +discard +ping +client|setinfo -@scripting -@dangerous %R~kubeheal:* %R~kubeheal.* %RW~kubeheal:approval:* %RW~kubeheal:mode %RW~kubeheal.approvals %RW~kubeheal.ledger
               EOF
-              [ -z "${EXPORTER_PASSWORD:-}" ] || echo "user exporter on >$EXPORTER_PASSWORD resetkeys resetchannels -@all +info +ping +client|setname +client|setinfo +slowlog|get +slowlog|len +latency|latest +latency|histogram +command|info" >> /run/redis/users.acl
+              [ -z "${EXPORTER_PASSWORD:-}" ] || echo "user exporter on >$EXPORTER_PASSWORD resetkeys resetchannels -@all +info +ping +client|setname +client|setinfo +slowlog|get +slowlog|len +latency|latest +latency|histogram +command|info +select +xinfo|stream +xinfo|groups +xinfo|consumers %R~kubeheal.health.events %R~kubeheal.security.events %R~kubeheal.approvals" >> /run/redis/users.acl
               master=""
               for i in 0 1 2; do
                 if [ -z "$master" ]; then

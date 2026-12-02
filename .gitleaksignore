@@ -1,0 +1,3 @@
+# Not a secret: the author replaced the Helm-manifest Secret value with the literal placeholder "<REDACTED>" in this
+# live-test evidence dump. The file lives only on origin/kubeheal-demo (commit 81a2ba7), so this entry matters only if that branch is merged.
+81a2ba75933fe4737d9cd4384cc70fa98c1d8815:docs/kubeheal/demo-evidence/live-test-2026-11-19/00-preflight/21_helm_rev17_manifest.yaml:kubernetes-secret-yaml:341

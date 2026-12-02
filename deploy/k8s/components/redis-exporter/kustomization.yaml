@@ -3,8 +3,9 @@ kind: Component
 
 # redis_exporter sidecar on the HA Redis pods (components/redis-ha; used by overlays/production, Helm redis.exporter.enabled).
 # Feeds KubeHealRedisMemoryHigh (redis_memory_used_bytes / redis_memory_max_bytes). It logs in as ACL user `exporter`:
-# INFO and the SLOWLOG/LATENCY/COMMAND INFO reads it polls, no keys, no channels, no CONFIG GET (that could read masterauth).
-# Verified against redis:7.4.12 with the real ACL: no NOPERM, `ACL LOG` stays empty.
+# INFO and the SLOWLOG/LATENCY/COMMAND INFO reads it polls, read-only access (%R~) to the three consumer-group streams only
+# (REDIS_EXPORTER_CHECK_SINGLE_STREAMS: redis_stream_group_lag / _messages_pending; keep both lists in step with contracts.py), no channels, no CONFIG GET (that could read masterauth).
+# Verified against redis:7.4 + exporter v1.96.0 with the real ACL: no NOPERM (the one ACL LOG entry is the tolerated CONFIG GET).
 # Secret kubeheal-redis needs the key exporter-password (the credentials Job creates it; an install made before this
 # component existed must add it: docs/operations.md "Redis memory metrics"). Prometheus in namespace `monitoring` scrapes :9121
 # through the redis-headless Service (label kubeheal.io/metrics, port http).
@@ -20,6 +21,7 @@ patches:
           env:
             - {name: REDIS_ADDR, value: "redis://127.0.0.1:6379"}
             - {name: REDIS_USER, value: exporter}
+            - {name: REDIS_EXPORTER_CHECK_SINGLE_STREAMS, value: "kubeheal.health.events,kubeheal.security.events,kubeheal.approvals"}
             - {name: REDIS_PASSWORD, valueFrom: {secretKeyRef: {name: kubeheal-redis, key: exporter-password}}}
           ports: [{containerPort: 9121, name: http}]
           securityContext:

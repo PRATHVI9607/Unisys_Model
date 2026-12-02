@@ -74,6 +74,28 @@ def test_incident_detail(app_page):
     expect(page.get_by_role("heading", level=1)).to_have_text("Overview")
 
 
+def test_incident_shows_approval_status(app_page, redis_sync):
+    page = app_page
+    row = page.locator(".kv div", has_text="Approval")
+    page.goto(f"{page.server}/#/incident/action/a-kill-1")
+    expect(page.get_by_role("heading", level=1)).to_have_text("shop-prod/billing")
+    expect(row).to_have_count(0)   # only HUMAN actions have an approval
+    page.goto(f"{page.server}/#/incident/action/{HUMAN_PENDING}")
+    expect(row).to_contain_text("pending")
+    page.goto(f"{page.server}/#/incident/action/act-human-3")
+    expect(row).to_contain_text("approved by admin:maria")
+    redis_sync.xadd(STREAM_ACTIONS, ActionEvent(event_id="a-appr-1", namespace="shop-prod", workload="search", decision=Decision.AUTO_PATCH, score=0.9, rationale="ok",
+                                                mode="enforce", outcome="patched", approved_by="admin:maria").to_fields())
+    page.goto(f"{page.server}/#/incident/action/a-appr-1")
+    expect(page.locator(".kv div", has_text="Approved by")).to_contain_text("admin:maria")
+    redis_sync.delete(key_approval(HUMAN_PENDING))
+    page.goto(f"{page.server}/#/incident/action/{HUMAN_PENDING}")
+    expect(row).to_contain_text("expired (no record)")
+    page.route("**/api/approvals/*", lambda r: r.fulfill(status=503, json={"detail": "redis unavailable"}))
+    page.goto(f"{page.server}/#/incident/action/act-human-3")
+    expect(row).to_contain_text("unavailable")
+
+
 def test_approval_flow_end_to_end(app_page, redis_sync):
     page = app_page
     page.keyboard.press("2")
