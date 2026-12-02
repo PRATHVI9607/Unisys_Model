@@ -18,7 +18,7 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen --all-extras   # tests import every component
       - run: uv run --all-extras ruff check .
-      - run: uv run --all-extras pytest
+      - run: uv run --all-extras pytest --ignore=tests/ui   # the ui job runs these with a browser installed
       - name: Manifests build and scripts parse
         run: |
           kubectl kustomize deploy/k8s >/dev/null
