@@ -104,7 +104,25 @@ def test_the_p2_interim_functions_are_gone():
     from agents.executor import actions
     for name in ("contain", "patch_to_baseline", "quarantine_policy_manifest"):
         assert not hasattr(actions, name), f"actions.{name} should have been removed"
-    assert "actions." not in (EXEC / "main.py").read_text(encoding="utf-8")
+    assert not _uses_actions_module((EXEC / "main.py").read_text(encoding="utf-8"))
+
+
+def _uses_actions_module(source: str) -> bool:
+    """True if the source refers to the removed `actions` module: the bare name (`actions.name`) or the dotted path
+    (`agents.executor.actions.name`). Attributes that happen to be called `actions`, such as the metrics
+    `METRICS.actions.labels` and `S.dry_run_actions.labels`, are not the module and do not match."""
+    return re.search(r"(?<![\w.])actions\.|\bexecutor\.actions\.", source) is not None
+
+
+def test_the_actions_module_check_catches_real_calls_but_not_similar_names():
+    assert _uses_actions_module("actions.contain(pod)")
+    assert _uses_actions_module("from agents.executor import actions\nx = actions.patch_to_baseline")
+    assert _uses_actions_module("result = (actions.quarantine_policy_manifest(i))")
+    assert _uses_actions_module("await asyncio.to_thread(actions.contain, pod)")
+    assert _uses_actions_module("agents.executor.actions.contain(pod)")
+    assert not _uses_actions_module("S.dry_run_actions.labels(kind).inc()")
+    assert not _uses_actions_module("METRICS.actions.labels(action=a, outcome=o)")
+    assert not _uses_actions_module("pending_actions.append(a)")
 
 
 def test_nothing_in_the_executor_can_delete_a_pod():
