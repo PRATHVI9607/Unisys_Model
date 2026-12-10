@@ -201,15 +201,17 @@ def test_keyboard_navigation(app_page):
 def test_themes(app_page):
     page = app_page
     bg = lambda: page.evaluate("getComputedStyle(document.body).backgroundColor")   # noqa: E731
-    page.emulate_media(color_scheme="light")
+    page.emulate_media(color_scheme="dark")
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"   # light by default, even on a dark OS
     assert bg() == "rgb(250, 250, 250)"
-    page.get_by_role("button", name=re.compile("Theme")).click()   # system -> light
-    page.get_by_role("button", name=re.compile("Theme")).click()   # -> dark
+    page.get_by_role("button", name=re.compile("Theme")).click()   # light -> dark
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
     assert bg() == "rgb(20, 20, 21)"
     page.reload()   # remembered
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
     page.get_by_role("button", name=re.compile("Theme")).click()   # -> system, follows the OS
+    page.emulate_media(color_scheme="light")
+    assert bg() == "rgb(250, 250, 250)"
     page.emulate_media(color_scheme="dark")
     assert bg() == "rgb(20, 20, 21)"
 

@@ -50,7 +50,7 @@ tier_ns() {
 }
 api() {  # api METHOD PATH [json] -> body on stdout; non-2xx fails
   local out
-  out="$(curl -s -m10 -w '\n%{http_code}' -X "$1" -H "Host: localhost" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  out="$(curl -s -m10 -w '\n%{http_code}' -X "$1" -H "Host: localhost" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'X-KubeHeal-CSRF: 1' \
     ${3:+-d "$3"} "http://127.0.0.1:$DASH_PORT$2")" || return 1
   [[ ${out##*$'\n'} == 2* ]] || { echo "${out%$'\n'*}" >&2; return 1; }
   echo "${out%$'\n'*}"

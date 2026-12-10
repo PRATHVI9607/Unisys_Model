@@ -7,14 +7,14 @@ const $ = id => document.getElementById(id);
 const main = $('main');
 let unmount = null, mode = { runtime: null, effective: null };
 
-// theme: system by default, then light, then dark
-const THEMES = ['system', 'light', 'dark'];
-let theme = 'system';
-try { theme = localStorage.getItem('kh.theme') || 'system'; } catch { /* storage blocked */ }
+// theme: light by default (the designed look), then dark, then follow the OS. v2 key: older pages stored 'system'.
+const THEMES = ['light', 'dark', 'system'];
+let theme = 'light';
+try { theme = localStorage.getItem('kh.theme.v2') || 'light'; } catch { /* storage blocked */ }
 const applyTheme = () => {
     if (theme === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = theme;
     $('theme').textContent = `Theme: ${theme}`;
-    try { localStorage.setItem('kh.theme', theme); } catch { /* storage blocked */ }
+    try { localStorage.setItem('kh.theme.v2', theme); } catch { /* storage blocked */ }
 };
 $('theme').addEventListener('click', () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; applyTheme(); });
 applyTheme();
