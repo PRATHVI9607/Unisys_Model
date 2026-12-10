@@ -218,6 +218,9 @@ async def security_headers(request: Request, call_next):
     response.headers["Referrer-Policy"] = "no-referrer"
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
+    elif request.url.path == "/" or request.url.path.startswith("/static/"):
+        # revalidate every load (ETag -> 304): without it browsers keep old ES modules after an upgrade
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 

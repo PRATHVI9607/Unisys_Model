@@ -324,3 +324,12 @@ def test_bucket_eviction_keeps_an_exhausted_client_exhausted(monkeypatch):
     assert b.take("new")                                                  # at capacity: evicts old1, not a clear()
     assert not b.take("noisy")
     assert b.take("old1")                                                 # the evicted one starts fresh
+
+
+def test_static_assets_are_revalidated_so_upgrades_reach_the_browser():
+    from fastapi.testclient import TestClient
+
+    from dashboard.fastapi_app import app
+    with TestClient(app) as c:
+        for path in ("/", "/static/main.js"):
+            assert c.get(path, headers={"host": "localhost"}).headers["cache-control"] == "no-cache"
